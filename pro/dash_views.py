@@ -6,6 +6,8 @@ from django.contrib import messages
 from django.views.decorators.csrf import csrf_exempt
 import json
 from datetime import datetime
+import datetime
+
 
 from django.contrib.auth import update_session_auth_hash
 from django.contrib.auth.decorators import login_required
@@ -444,7 +446,7 @@ def deleteTestimonial(request, pk):
 
 def addProperty(request, pk=None):
     """Add or Edit Property"""
-    property_obj = get_object_or_404(Property, pk=pk) if pk else None
+    property_obj = get_object_or_404(UserProperty, pk=pk) if pk else None
 
     if request.method == "POST":
         data = request.POST
@@ -517,6 +519,7 @@ def addProperty(request, pk=None):
             'currency': currency,
             'company': company,
             'property_type': property_type,
+            'status':1
             
         }
 

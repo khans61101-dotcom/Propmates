@@ -1,6 +1,8 @@
 from django.contrib.auth.models import User
 from django.db import connection
 from django.db.models import Q
+from django.utils import timezone
+
 from django.contrib.auth import authenticate
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -102,15 +104,7 @@ class LogoutView(APIView):
 # -----------------------
 class PropertyCreateView(APIView):
     def post(self, request):
-        user = get_logged_in_user(request)
-        if not user:
-            return Response({"error": "User not logged in"}, status=401)
-
-        # Check user property limit
-        user_property_count = UserProperty.objects.filter(user=user).count()
-        if hasattr(user, 'property_limit') and user_property_count >= user.property_limit:
-            return Response({"error": f"You have reached your property limit ({user.property_limit})"}, status=403)
-
+       
         serializer = PropertySerializer(data=request.data, context={'request': request})
         if serializer.is_valid():
             property_obj = serializer.save()
@@ -133,11 +127,8 @@ class PropertyCreateView(APIView):
 
 class PropertyUpdateView(APIView):
     def put(self, request, pk):
-        user = get_logged_in_user(request)
-        if not user:
-            return Response({"error": "User not logged in"}, status=401)
-
-        property_obj = get_object_or_404(UserProperty, pk=pk, user=user)
+     
+        property_obj = get_object_or_404(UserProperty, pk=pk)
         serializer = PropertySerializer(property_obj, data=request.data, partial=True, context={'request': request})
         if serializer.is_valid():
             property_obj = serializer.save()
@@ -161,10 +152,8 @@ class PropertyUpdateView(APIView):
 
 
 class PropertyListView(APIView):
-    def get(self, request):
-        user = get_logged_in_user(request)
-        if not user:
-            return Response({"error": "User not logged in"}, status=401)
+    def get(self, request,user):
+       
 
         properties = UserProperty.objects.filter(user=user)
         serializer = PropertySerializer(properties, many=True)
@@ -174,10 +163,8 @@ class PropertyListView(APIView):
 class PropertyDeleteView(APIView):
     def delete(self, request, pk):
         user = get_logged_in_user(request)
-        if not user:
-            return Response({"error": "User not logged in"}, status=401)
-
-        property_obj = get_object_or_404(UserProperty, pk=pk, user=user)
+       
+        property_obj = get_object_or_404(UserProperty, pk=pk)
         property_obj.delete()
         return Response({"message": "Property deleted successfully"}, status=200)
 
@@ -187,31 +174,18 @@ class PropertyDeleteView(APIView):
 # User Profile (GET & UPDATE)
 # -----------------------
 class UserProfileView(APIView):
-    """
-    Fetch and update the logged-in user's profile
-    """
+  
+    def get(self, request,pk):
+       
 
-    def get_user_instance(self, request):
-        """
-        Get the regesteruser instance from session-based login
-        """
-        return get_logged_in_user(request)
-
-    def get(self, request):
-        user_instance = self.get_user_instance(request)
-        if not user_instance:
-            return Response({"error": "User not found"}, status=status.HTTP_404_NOT_FOUND)
-
-        serializer = UserProfileSerializer(user_instance)
+        serializer = UserProfileSerializer(pk)
         return Response(serializer.data, status=status.HTTP_200_OK)
 
-    def put(self, request):
-        user_instance = self.get_user_instance(request)
-        if not user_instance:
-            return Response({"error": "User not found"}, status=status.HTTP_404_NOT_FOUND)
+    def put(self, request,pk):
+       
 
         serializer = UserProfileSerializer(
-            user_instance, 
+            pk, 
             data=request.data, 
             partial=True, 
             context={'request': request}
@@ -267,51 +241,91 @@ class PropertyStepView(APIView):
 #         serializer = PropertySerializer(property_obj)
 #         return Response(serializer.data, status=200)
     
+
+
+
 class PropertyFullDetailView(APIView):
     def get(self, request, pk):
         try:
-            property_obj = UserProperty.objects.get(pk=pk)
+            property_obj = UserProperty.objects.filter(
+                pk=pk,
+                status=1
+            ).filter(
+                Q(expire_at__isnull=True) | Q(expire_at__gte=timezone.now())
+            ).first()
+            
+            if not property_obj:
+                raise UserProperty.DoesNotExist
+                
         except UserProperty.DoesNotExist:
             return Response({"error": "Property not found"}, status=status.HTTP_404_NOT_FOUND)
-
+        
         serializer = PropertyDetailSerializer(property_obj)
         return Response(serializer.data, status=status.HTTP_200_OK)
 
 class AllPropertiesView(APIView):
     def get(self, request):
-        properties = UserProperty.objects.all()
+        properties = UserProperty.objects.filter(
+            status=1
+        ).filter(
+            Q(expire_at__isnull=True) | Q(expire_at__gte=timezone.now())
+        )
         serializer = PropertySerializer(properties, many=True)
         return Response(serializer.data, status=status.HTTP_200_OK)
-
 
 class PropertyByCountryView(APIView):
     def get(self, request, country_id):
-        properties = UserProperty.objects.filter(country_id=country_id)
+        properties = UserProperty.objects.filter(
+            country_id=country_id,
+            status=1
+        ).filter(
+            Q(expire_at__isnull=True) | Q(expire_at__gte=timezone.now())
+        )
         serializer = PropertySerializer(properties, many=True)
         return Response(serializer.data, status=status.HTTP_200_OK)
-
 
 class PropertyByTypeView(APIView):
     def get(self, request, looking_to):
-        properties = UserProperty.objects.filter(looking_to=looking_to)
+        properties = UserProperty.objects.filter(
+            looking_to=looking_to,
+            status=1
+        ).filter(
+            Q(expire_at__isnull=True) | Q(expire_at__gte=timezone.now())
+        )
         serializer = PropertySerializer(properties, many=True)
         return Response(serializer.data, status=status.HTTP_200_OK)
-    
 
-    
 class PropertyByCommercialView(APIView):
     def get(self, request):
-        properties = UserProperty.objects.filter(Q(looking_to=3) | Q(looking_to=4))
+        properties = UserProperty.objects.filter(
+            status=1
+        ).filter(
+            Q(looking_to=3) | Q(looking_to=4)
+        ).filter(
+            Q(expire_at__isnull=True) | Q(expire_at__gte=timezone.now())
+        )
         serializer = PropertySerializer(properties, many=True)
         return Response(serializer.data, status=status.HTTP_200_OK)
+
 class PropertyByAgentView(APIView):
     def get(self, request, agent_id):
-        properties = UserProperty.objects.filter(agent_id=agent_id)
+        properties = UserProperty.objects.filter(
+            agent_id=agent_id,
+            status=1
+        ).filter(
+            Q(expire_at__isnull=True) | Q(expire_at__gte=timezone.now())
+        )
         serializer = PropertySerializer(properties, many=True)
         return Response(serializer.data, status=status.HTTP_200_OK)
+
 class PropertyByCompanyView(APIView):
     def get(self, request, company_id):
-        properties = UserProperty.objects.filter(company_id=company_id)
+        properties = UserProperty.objects.filter(
+            company_id=company_id,
+            status=1
+        ).filter(
+            Q(expire_at__isnull=True) | Q(expire_at__gte=timezone.now())
+        )
         serializer = PropertySerializer(properties, many=True)
         return Response(serializer.data, status=status.HTTP_200_OK)
 # ✅ All Countries

@@ -112,11 +112,18 @@ class PropertySerializer(serializers.ModelSerializer):
 
     def create(self, validated_data):
         request = self.context.get('request')
-        user = get_logged_in_user(request)  # ✅ Use session-based user
-        if not user:
-            raise serializers.ValidationError({"error": "User not logged in"})
+        user_id = request.data.get('user_id')
 
-        # Extract amenities
+    
+
+        if not user_id:
+         raise serializers.ValidationError({"user_id": "This field is required."})
+
+        try:
+            user = regesteruser.objects.get(id=user_id)
+        except regesteruser.DoesNotExist:
+            raise serializers.ValidationError({"user_id": "Invalid user id."})
+        # Extract amenitie
         amenities = validated_data.pop('amenities', [])
 
         # Create the property with correct user instance
@@ -141,6 +148,7 @@ class PropertySerializer(serializers.ModelSerializer):
         if amenities is not None:
             instance.amenities.set(amenities)
         return instance
+
 
 class UserProfileSerializer(serializers.ModelSerializer):
     class Meta:

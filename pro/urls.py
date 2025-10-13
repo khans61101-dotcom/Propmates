@@ -16,7 +16,7 @@ urlpatterns = [
   
 
     path("property-update/<int:pk>/", PropertyUpdateView.as_view(), name="property-update"),
-    path("property-list/", PropertyListView.as_view(), name="property-list"),
+    path("property-list/<int:user>/", PropertyListView.as_view(), name="property-list"),
     path("property-delete/<int:pk>/", PropertyDeleteView.as_view(), name="property-delete"),
     path('user-profile/', UserProfileView.as_view(), name='user-profile'),
     # path("property/detail/<int:pk>/", PropertyDetailView.as_view(), name="property-detail"),
