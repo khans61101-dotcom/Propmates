@@ -1,0 +1,239 @@
+{% extends "dashboard/base.html" %}
+{% load static %}
+
+{% block title %} Register User {% endblock %}
+      
+{% block content %}
+<main class="app-wrapper">
+  <div class="container-fluid">
+    <div class="main-breadcrumb d-flex align-items-center my-3 position-relative">
+      <h2 class="breadcrumb-title mb-0 flex-grow-1 fs-14">Register User</h2>
+      <div class="flex-shrink-0">
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb justify-content-end mb-0">
+            <li class="breadcrumb-item">
+              {# <a href="{% url 'add_property' %}" class="btn btn-primary" style="color:#fff">Add Property</a> #}
+            </li>
+          </ol>
+        </nav>
+      </div>
+    </div>
+    
+    <div class="row">
+      {% if messages %}
+      <div class="container-fluid my-3 mt-100">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+          {{ message }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+      
+      
+      <div class="col-12">
+        <div class="card">
+          
+          <div class="card-body">
+            <table id="buttons-datatables" class="table table-nowrap table-striped table-bordered w-100">
+              <thead>
+                <tr>
+                  <th>S no.</th>
+                  <th>User Type</th>
+                  <th>Name</th>
+                  <th>Email</th>
+                  <th>Phone</th>
+                  <th>Country</th>
+                  <th>Address</th>
+                  <th>Assigned Agent</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for row in user %}
+                <tr>
+                  <td>{{ forloop.counter }}</td>
+                  
+                  <td>
+                    {% if row.user_type == 0 %}Individual
+                    {% elif row.user_type == 1 %}Company
+                    {% else %}Unknown
+                    {% endif %}
+                  </td>
+                  
+                  <td>{{ row.name }}</td>
+                  <td>{{ row.email }}</td>
+                  <td>{{ row.phone }}</td>
+                  
+                  <td>
+                    {% if row.country %}
+                      {{ row.country.name }}
+                    {% else %}
+                      N/A
+                    {% endif %}
+                  </td>
+                  
+                  <td>{{ row.address }}, {{ row.state }}, {{ row.city }}, {{ row.pincode }}</td>
+                  
+                  <!-- Assigned Agent Column -->
+                  <td>
+                    <select class="form-select form-select-sm assign-agent-dropdown" 
+                            data-user-id="{{ row.id }}"
+                            style="min-width: 150px;">
+                      <option value="">Select Agent</option>
+                      {% for agent in agents %}
+                        <option value="{{ agent.id }}" 
+                                {% if row.assigned_agent_id == agent.id %}selected{% endif %}>
+                          {{ agent.name }}
+                        </option>
+                      {% endfor %}
+                    </select>
+                    
+                    {% if row.assigned_agent %}
+                      <small class="text-muted d-block mt-1">
+                        Current: {{ row.assigned_agent.name }}
+                      </small>
+                    {% endif %}
+                  </td>
+                  
+                  <td>
+                    <div class="dropdown dropdown-menu-end">
+                      <button class="btn p-0" type="button" data-bs-toggle="dropdown">
+                        <i class="bi bi-three-dots"></i>
+                      </button>
+                      <ul class="dropdown-menu">
+                        <li>
+                          {# <a class="dropdown-item" href="{% url 'user' row.id %}">View</a> #}
+                          {# <a class="dropdown-item" href="">View Profile</a> #}
+                        </li>
+                        <li>
+                          {# <a class="dropdown-item" href="{% url 'user' row.id %}">View</a> #}
+                          <a class="dropdown-item" href="">View property</a>
+                        </li>
+                        <li>
+                          <a class="dropdown-item" href="" 
+                             onclick="return confirm('Are you sure you want to delete this member?');">Delete</a>
+                        </li>
+                      </ul>
+                    </div>
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // सभी agent assignment dropdowns को handle करें
+    const agentDropdowns = document.querySelectorAll('.assign-agent-dropdown');
+    
+    agentDropdowns.forEach(dropdown => {
+        dropdown.addEventListener('change', function() {
+            const userId = this.getAttribute('data-user-id');
+            const agentId = this.value;
+            
+            if (agentId) {
+                // Confirm before assigning
+                if (confirm('Are you sure you want to assign this agent?')) {
+                    assignAgent(userId, agentId, this);
+                } else {
+                    // Reset dropdown if cancelled
+                    this.selectedIndex = 0;
+                }
+            }
+        });
+    });
+    
+    function assignAgent(userId, agentId, dropdown) {
+    // Create spinner element
+    const spinner = document.createElement('span');
+    spinner.className = 'spinner-border spinner-border-sm ms-2';
+    
+    // Disable dropdown & add spinner safely
+    dropdown.disabled = true;
+    dropdown.insertAdjacentElement('afterend', spinner);
+
+    fetch('/dashboard/assign-agent/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCookie('csrftoken')
+        },
+        body: JSON.stringify({ user_id: userId, agent_id: agentId })
+    })
+    .then(async response => {
+        if (!response.ok) throw new Error('HTTP Error ' + response.status);
+        return response.json();
+    })
+    .then(data => {
+        if (data.success) {
+            showAlert('Agent assigned successfully!', 'success');
+            const agentName = dropdown.options[dropdown.selectedIndex].text;
+            const currentAgentText = dropdown.parentElement.querySelector('small');
+            if (currentAgentText) {
+                currentAgentText.textContent = 'Current: ' + agentName;
+            } else {
+                const newText = document.createElement('small');
+                newText.className = 'text-muted d-block mt-1';
+                newText.textContent = 'Current: ' + agentName;
+                dropdown.parentElement.appendChild(newText);
+            }
+        } else {
+            showAlert('Failed to assign agent: ' + data.message, 'danger');
+            dropdown.selectedIndex = 0;
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showAlert('An error occurred while assigning agent', 'danger');
+        dropdown.selectedIndex = 0;
+    })
+    .finally(() => {
+        dropdown.disabled = false;
+        spinner.remove();
+    });
+}
+
+    
+    function showAlert(message, type) {
+        const alertDiv = document.createElement('div');
+        alertDiv.className = `alert alert-${type} alert-dismissible fade show`;
+        alertDiv.innerHTML = `
+            ${message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        `;
+        
+        const container = document.querySelector('.container-fluid');
+        container.insertBefore(alertDiv, container.firstChild);
+        
+        // Auto dismiss after 3 seconds
+        setTimeout(() => {
+            alertDiv.remove();
+        }, 3000);
+    }
+    
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+});
+</script>
+
+{% endblock content %}

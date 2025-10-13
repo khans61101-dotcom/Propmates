@@ -1,0 +1,329 @@
+{% extends "dashboard/base.html" %}
+{% load static %}
+
+{% block title %} Our Team {% endblock %}
+      
+{% block content %}
+<main class="app-wrapper">
+  <div class="container-fluid p-6">
+    <div class="main-breadcrumb d-flex align-items-center my-3 position-relative">
+      <h2 class="breadcrumb-title mb-0 flex-grow-1 fs-14">Members</h2>
+      <div class="flex-shrink-0">
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb justify-content-end mb-0">
+            <li class="breadcrumb-item">
+              <a href="{% url 'view_member' %}" class="btn btn-primary" style="color:#fff">View Member</a>
+            </li>
+          </ol>
+        </nav>
+      </div>
+    </div>
+    
+    <div class="row">
+      <div class="col-12">
+        <div class="card">
+          <div class="card-header">
+            <h4 class="card-title mb-0">Profile Information</h4>
+          </div>
+          <div class="card-body">
+            <form action="" method="post" enctype="multipart/form-data">
+              {% csrf_token %}
+
+              <div class="row">
+                <div class="col-md-6">
+                  <div class="mb-3">
+                    <label for="name" class="form-label">Name</label>
+                    <input type="text" class="form-control" id="name" name="name" value="{{ member.name|default:'' }}" required>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="mb-3">
+                    <label for="email" class="form-label">Email</label>
+                    <input type="email" class="form-control" id="email" name="email" value="{{ member.email|default:'' }}" required>
+                  </div>
+                </div>
+              </div>
+              
+              <div class="row">
+                <div class="col-md-6">
+                  <div class="mb-3">
+                    <label for="phone" class="form-label">Phone</label>
+                    <input type="tel" class="form-control" id="phone" name="phone" value="{{ member.phone|default:'' }}" required>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="mb-3">
+                    <label for="experienceYears" class="form-label">Experience Years</label>
+                    <input type="number" class="form-control" id="experienceYears" name="experience_years" value="{{ member.experience_years|default:'' }}" min="0" max="50" required>
+                  </div>
+                </div>
+              </div>
+              
+              <div class="row">
+                <div class="col-6">
+                  <div class="mb-3">
+                    <label for="imageUpload" class="form-label">Upload Image</label>
+                    <input type="file" class="form-control" id="imageUpload" name="imageUpload" accept="image/*">
+                    {% if member.image %}
+                      <div class="mt-2">
+                        <p class="mb-1">Current Image:</p>
+                        <img src="{{ member.image.url }}" alt="Profile Image" width="120" class="rounded shadow-sm">
+                      </div>
+                    {% endif %}
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="mb-3">
+                    <label for="rating" class="form-label">Rating</label>
+                    <input type="number" class="form-control" id="rating" name="rating" min="0" value="{{ member.rating|default:'' }}" max="50" required>
+                  </div>
+                </div>
+              </div>
+              
+              <div class="row">
+                <div class="col-md-4">
+                  <div class="mb-3">
+                    <label for="country" class="form-label">Country</label>
+                    <select class="form-control" id="country" name="country" required>
+                      <option value="">Select Country</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="col-md-4">
+                  <div class="mb-3">
+                    <label for="state" class="form-label">State</label>
+                    <select class="form-control" id="state" name="state" required disabled>
+                      <option value="">Select State</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="col-md-4">
+                  <div class="mb-3">
+                    <label for="city" class="form-label">City</label>
+                    <select class="form-control" id="city" name="city" required disabled>
+                      <option value="">Select City</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+              
+              <div class="row">
+                <div class="col-8">
+                  <div class="mb-3">
+                    <label for="address" class="form-label">Address</label>
+                    <input type="text" class="form-control" id="address" name="address" value="{{ member.address|default:'' }}" required>
+                  </div>
+                </div>
+                <div class="col-md-4">
+                  <div class="mb-3">
+                    <label for="pincode" class="form-label">Pincode</label>
+                    <input type="text" class="form-control" id="pincode" name="pincode" value="{{ member.pincode|default:'' }}" required>
+                  </div>
+                </div>
+              </div>
+              
+              <div class="row">
+                <div class="col-8">
+                  <div class="mb-3">
+                    <label class="form-label d-block mb-2">Roles</label>
+                    
+                    <div class="form-check">
+                      <input class="form-check-input" type="checkbox" id="role_subadmin" name="is_subadmin"
+                             value="1" {% if member.is_subadmin %}checked{% endif %}>
+                      <label class="form-check-label fw-bold text-primary" for="role_subadmin">Sub Admin (All Permissions)</label>
+                    </div>
+                    
+                    <hr class="my-3">
+                    
+                    <div class="form-check">
+                      <input class="form-check-input role-checkbox" type="checkbox" id="role_user" name="manage_user"
+                             value="1" {% if member.manage_user %}checked{% endif %}>
+                      <label class="form-check-label" for="role_user">Manage User</label>
+                    </div>
+                    <div class="form-check">
+                      <input class="form-check-input role-checkbox" type="checkbox" id="role_user_property" name="manage_user_property"
+                             value="1" {% if member.manage_user_property %}checked{% endif %}>
+                      <label class="form-check-label" for="role_user_property">Manage User Property</label>
+                    </div>
+                    <div class="form-check">
+                      <input class="form-check-input role-checkbox" type="checkbox" id="role_company" name="manage_company"
+                             value="1" {% if member.manage_company %}checked{% endif %}>
+                      <label class="form-check-label" for="role_company">Manage Company</label>
+                    </div>
+                    <div class="form-check">
+                      <input class="form-check-input role-checkbox" type="checkbox" id="role_property" name="manage_property"
+                             value="1" {% if member.manage_property %}checked{% endif %}>
+                      <label class="form-check-label" for="role_property">Manage Property</label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="col-12">
+                  <button type="submit" class="btn btn-primary">
+                    {% if member %} Update {% else %} Submit {% endif %}
+                  </button>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const countrySelect = document.getElementById('country');
+    const stateSelect = document.getElementById('state');
+    const citySelect = document.getElementById('city');
+
+    const API_BASE = 'https://api.countrystatecity.in/v1';
+    const API_KEY = 'NHhvOEcyWk50N2Vna3VFTE00bFp3MjFKR0ZEOUhkZlg4RTk1MlJlaA=='; // Free API Key
+
+    // Load all countries on page load
+    loadCountries();
+
+    function loadCountries() {
+        fetch(`${API_BASE}/countries`, {
+            headers: {
+                'X-CSCAPI-KEY': API_KEY
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            data.forEach(country => {
+                const option = document.createElement('option');
+                option.value = country.name;
+                option.textContent = country.name;
+                option.setAttribute('data-name', country.name);
+                countrySelect.appendChild(option);
+            });
+        })
+        .catch(error => console.error('Error loading countries:', error));
+    }
+
+    // Country change होने पर States load करें
+    countrySelect.addEventListener('change', function() {
+        const countryCode = this.value;
+        const countryName = this.options[this.selectedIndex].getAttribute('data-name');
+        
+        stateSelect.innerHTML = '<option value="">Select State</option>';
+        citySelect.innerHTML = '<option value="">Select City</option>';
+        stateSelect.disabled = true;
+        citySelect.disabled = true;
+        
+        if (countryCode) {
+            // Hidden input में country name store करें (database के लिए)
+            let countryInput = document.getElementById('country_name');
+            if (!countryInput) {
+                countryInput = document.createElement('input');
+                countryInput.type = 'hidden';
+                countryInput.name = 'country_name';
+                countryInput.id = 'country_name';
+                countrySelect.parentElement.appendChild(countryInput);
+            }
+            countryInput.value = countryName;
+
+            fetch(`${API_BASE}/countries/${countryCode}/states`, {
+                headers: {
+                    'X-CSCAPI-KEY': API_KEY
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.length > 0) {
+                    stateSelect.disabled = false;
+                    data.forEach(state => {
+                        const option = document.createElement('option');
+                        option.value = state.name;
+                        option.textContent = state.name;
+                        option.setAttribute('data-name', state.name);
+                        stateSelect.appendChild(option);
+                    });
+                }
+            })
+            .catch(error => console.error('Error loading states:', error));
+        }
+    });
+
+    // State change होने पर Cities load करें
+    stateSelect.addEventListener('change', function() {
+        const stateCode = this.value;
+        const stateName = this.options[this.selectedIndex].getAttribute('data-name');
+        const countryCode = countrySelect.value;
+        
+        citySelect.innerHTML = '<option value="">Select City</option>';
+        citySelect.disabled = true;
+        
+        if (stateCode && countryCode) {
+            // Hidden input में state name store करें
+            let stateInput = document.getElementById('state_name');
+            if (!stateInput) {
+                stateInput = document.createElement('input');
+                stateInput.type = 'hidden';
+                stateInput.name = 'state_name';
+                stateInput.id = 'state_name';
+                stateSelect.parentElement.appendChild(stateInput);
+            }
+            stateInput.value = stateName;
+
+            fetch(`${API_BASE}/countries/${countryCode}/states/${stateCode}/cities`, {
+                headers: {
+                    'X-CSCAPI-KEY': API_KEY
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.length > 0) {
+                    citySelect.disabled = false;
+                    data.forEach(city => {
+                        const option = document.createElement('option');
+                        option.value = city.name;
+                        option.textContent = city.name;
+                        citySelect.appendChild(option);
+                    });
+                }
+            })
+            .catch(error => console.error('Error loading cities:', error));
+        }
+    });
+
+    // ============= Sub Admin Role Management =============
+    const subAdminCheckbox = document.getElementById('role_subadmin');
+    const roleCheckboxes = document.querySelectorAll('.role-checkbox');
+
+    // Sub Admin checkbox की initial state check करें
+    if (subAdminCheckbox.checked) {
+        disableOtherRoles();
+    }
+
+    // Sub Admin checkbox पर event listener
+    subAdminCheckbox.addEventListener('change', function() {
+        if (this.checked) {
+            disableOtherRoles();
+        } else {
+            enableOtherRoles();
+        }
+    });
+
+    function disableOtherRoles() {
+        roleCheckboxes.forEach(checkbox => {
+            checkbox.checked = false;
+            checkbox.disabled = true;
+            checkbox.parentElement.style.opacity = '0.5';
+        });
+    }
+
+    function enableOtherRoles() {
+        roleCheckboxes.forEach(checkbox => {
+            checkbox.disabled = false;
+            checkbox.parentElement.style.opacity = '1';
+        });
+    }
+});
+</script>
+
+{% endblock content %}

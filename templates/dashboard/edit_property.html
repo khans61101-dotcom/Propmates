@@ -1,0 +1,1009 @@
+{% extends "dashboard/base.html" %}
+{% load static %}
+
+{% block title %} Property {% endblock %}
+
+{% block content %}
+<main class="app-wrapper">
+  <div class="container-fluid">
+    <div class="row">
+      <div class="col-12">
+        <form action="" method="post" enctype="multipart/form-data">
+          {% csrf_token %}
+          <div class="card mt-6">
+            <div class="card-header">
+              <h5 class="card-title mb-0">Property Listing</h5>
+            </div>
+            <div class="card-body">
+
+              <!-- Step 1: Basic Info -->
+              <div class="mb-4">
+                <h6 class="fw-semibold mb-3">Step 1: Basic Information</h6>
+                <div class="row">
+                  <div class="col-md-6">
+                    <label class="form-label">Name</label>
+                    <input type="text" class="form-control" name="name" placeholder="Enter property name" required
+                           value="{{ row.name|default:'' }}">
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label">Looking to <span class="text-danger">*</span></label>
+                    <select class="form-select" id="lookingTo" name="looking_to" required>
+                      {% for value, label in categories %}
+                        <option value="{{ value }}" {% if row and row.looking_to == value %}selected{% endif %}>{{ label }}</option>
+                      {% endfor %}
+                    </select>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label">Property type <span class="text-danger">*</span></label>
+                    <select class="form-select" id="propertyType" name="property_type" required>
+                      <option value="" disabled {% if not row %}selected{% endif %}>Select Property Type</option>
+                      {% if row.property_type %}
+                        <option value="{{ row.property_type.id }}" selected>{{ row.property_type.name }}</option>
+                      {% endif %}
+                    </select>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label">Company</label>
+                    <select class="form-select" name="company_id">
+                      <option value="">Select Company</option>
+                      {% for company in companies %}
+                        <option value="{{ company.id }}" {% if row and row.company and row.company.id == company.id %}selected{% endif %}>{{ company.name }}</option>
+                      {% endfor %}
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Step 2: Location -->
+              <div class="mb-4">
+                <h6 class="fw-semibold mb-3 bg-light p-2 rounded">Step 2: Location</h6>
+                <div class="row">
+                  <div class="col-md-6">
+                    <label class="form-label">Country</label>
+                    <select class="form-select" id="country" name="country">
+                      <option value="">Select Country</option>
+                      {% for country in countries %}
+                        <option value="{{ country.id }}" data-name="{{ country.name }}" {% if row and row.country and row.country.id == country.id %}selected{% endif %}>{{ country.name }}</option>
+                      {% endfor %}
+                    </select>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label">City <span class="text-danger">*</span></label>
+                    <select class="form-select" id="city" name="city" required>
+                      {% if row.city %}
+                        <option value="{{ row.city }}" selected>{{ row.city }}</option>
+                      {% else %}
+                        <option value="" selected disabled>Select City</option>
+                      {% endif %}
+                    </select>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label">Locality <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" name="locality" required value="{{ row.locality|default:'' }}">
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label">Sub locality</label>
+                    <input type="text" class="form-control" name="sub_locality" value="{{ row.sub_locality|default:'' }}">
+                  </div>
+                 
+                  <div class="col-md-6">
+                    <label class="form-label">Latitude</label>
+                    <input type="text" class="form-control" id="latitude" name="latitude" value="{{ row.latitude|default:'' }}">
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label">Longitude</label>
+                    <input type="text" class="form-control" id="longitude" name="longitude" value="{{ row.longitude|default:'' }}">
+                  </div>
+                </div>
+              </div>
+
+             <!-- Step 3: Property Profile -->
+<div class="mb-4">
+  <h6 class="fw-semibold mb-3 bg-light p-2 rounded">Step 3: Property Profile</h6>
+   <div id="dynamicFieldsContainer"></div> 
+  <div class="row" id="propertyProfileFields">
+    <div class="col-md-4">
+      <div class="mb-3">
+        <label for="bedrooms" class="form-label">Bedrooms <span class="text-danger">*</span></label>
+        <input type="number" class="form-control" id="bedrooms" name="bedrooms"
+               value="{{ row.bedrooms|default:0 }}" min="0" required>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="mb-3">
+        <label for="bathrooms" class="form-label">Bathrooms <span class="text-danger">*</span></label>
+        <input type="number" class="form-control" id="bathrooms" name="bathrooms"
+               value="{{ row.bathrooms|default:0 }}" min="0" required>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="mb-3">
+        <label for="balconies" class="form-label">Balconies <span class="text-danger">*</span></label>
+        <input type="number" class="form-control" id="balconies" name="balconies"
+               value="{{ row.balconies|default:0 }}" min="0" required>
+      </div>
+    </div>
+    <div class="col-md-4" id="area_in">
+            <div class="mb-3">
+              <label for="areain" class="form-label">Area in</label>
+              <select id="areain" name="area_unit" class="form-select">
+                <option value="" selected disabled>Select Option</option>
+                <option value="Sq.Ft" {% if row.area_unit == 'Sq.Ft' %}selected{% endif %}>Sq.Ft</option>
+                <option value="sq.Yd" {% if row.area_unit == 'sq.Yd' %}selected{% endif %}>sq.Yd</option>
+                <option value="Sq.Mt" {% if row.area_unit == 'Sq.Mt' %}selected{% endif %}>Sq.Mt</option>
+                <option value="Acre" {% if row.area_unit == 'Acre' %}selected{% endif %}>Acre</option>
+              </select>
+            </div>
+          </div>
+    <div class="col-md-4">
+      <div class="mb-3">
+        <label for="carpetArea" class="form-label">Carpet area <span class="text-danger">*</span></label>
+        <input type="number" class="form-control" id="carpetArea" name="carpet_area"
+               value="{{ row.carpet_area|default:0 }}" min="0" required>
+        
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="mb-3">
+        <label for="builtupArea" class="form-label">Builtup area</label>
+        <input type="number" class="form-control" id="builtupArea" name="builtup_area"
+               value="{{ row.builtup_area|default:0 }}" min="0">
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="mb-3">
+        <label for="superBuiltupArea" class="form-label">Super builtup area</label>
+        <input type="number" class="form-control" id="superBuiltupArea" name="super_builtup_area"
+               value="{{ row.super_builtup_area|default:0 }}" min="0">
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="mb-3">
+        <label for="furnishingStatus" class="form-label">Furnishing status <span class="text-danger">*</span></label>
+        <select class="form-select" id="furnishingStatus" name="furnishing_status" required>
+          <option value="furnished" {% if row.furnishing_status == 'furnished' %}selected{% endif %}>Furnished</option>
+          <option value="semi_furnished" {% if row.furnishing_status == 'semi_furnished' %}selected{% endif %}>Semi Furnished</option>
+          <option value="unfurnished" {% if row.furnishing_status == 'unfurnished' %}selected{% endif %}>Unfurnished</option>
+        </select>
+      </div>
+    </div>
+    <div class="col-md-2">
+      <div class="mb-3">
+        <label for="currency" class="form-label">Currency</label>
+        <input type="text" class="form-control" id="currency" name="currency"
+               value="{{ row.currency|default:'' }}" readonly>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="mb-3">
+        <label for="expectedPrice" class="form-label">Expected price</label>
+        <input type="number" class="form-control" id="expectedPrice" name="expected_price"
+               value="{{ row.expected_price|default:'' }}" min="0">
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="mt-5 mb-3">
+        <div class="form-check form-switch">
+          <input class="form-check-input" type="checkbox" id="allInclusive" name="all_inclusive"
+                 {% if row.all_inclusive %}checked{% endif %}>
+          <label class="form-check-label" for="allInclusive">All inclusive</label>
+        </div>
+        <div class="form-check form-switch">
+          <input class="form-check-input" type="checkbox" id="priceNegotiable" name="price_negotiable"
+                 {% if row.price_negotiable %}checked{% endif %}>
+          <label class="form-check-label" for="priceNegotiable">Price negotiable</label>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-12">
+      <div class="mb-3">
+        <label for="description" class="form-label">Description</label>
+        <textarea class="form-control" id="description" name="description" rows="6">{{ row.description|default:'' }}</textarea>
+      </div>
+    </div>
+    <div class="col-md-4">
+                    <div class="mb-3">
+                      <label for="parkingSpaces" class="form-label">Covered Parking spaces <span class="text-danger">*</span></label>
+                      <input type="number" class="form-control" id="parkingSpaces" name="parking_spaces" value="{{ row.parking_spaces|default:'' }}" min="0" required>
+                    </div>
+                  </div>
+                  <div class="col-md-4">
+                    <div class="mb-3">
+                      <label for="parkingSpaces" class="form-label">Open Parking spaces <span class="text-danger">*</span></label>
+                      <input type="number" class="form-control" id="parkingSpaces" name="parking_type" value="{{ row.parking_type|default:'' }}" min="0" required>
+                    </div>
+                  </div>
+                  <div class="col-md-4">
+                    <div class="mb-3">
+                      <label for="facing" class="form-label">Facing</label>
+                      <select class="form-select" id="facing" name="facing">
+                        <option selected disabled>Select value</option>
+                        <option value="north" {% if row.facing == "north" %}selected{% endif %}>North</option>
+                        <option value="south" {% if row.facing == "south" %}selected{% endif %}>South</option>
+                        <option value="east" {% if row.facing == "east" %}selected{% endif %}>East</option>
+                        <option value="west" {% if row.facing == "west" %}selected{% endif %}>West</option>
+                      </select>
+                    </div>
+                  </div>
+  </div>
+</div>
+<!-- Step 4: Media -->
+<div class="mb-4">
+  <h6 class="fw-semibold mb-3 bg-light p-2 rounded">Step 4: Media</h6>
+  <div class="row">
+   {% if property_images %}
+  <div class="col-md-12 mb-3">
+    <label class="form-label">Existing Images</label>
+    <div class="d-flex flex-wrap gap-2">
+      {% for img in property_images %}
+        <div class="position-relative">
+          <img src="{{ img.image.url }}" alt="Image" class="img-thumbnail" style="height:100px;">
+          <a href="{% url 'delete_property_image' img.id %}" class="position-absolute top-0 end-0 btn btn-sm btn-danger">✕</a>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+{% endif %}
+
+    <div class="col-md-4">
+      <div class="mb-3">
+        <label for="images" class="form-label">Upload New Images</label>
+        <input type="file" class="form-control" id="images" name="images" accept="image/*" multiple>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="mb-3">
+        <label for="image2" class="form-label">Second Image</label>
+        <input type="file" class="form-control" id="image2" name="image2" accept="image/*">
+         {% if row.image2 %}
+      <div class="mt-2">
+        <p class="mb-1">Current Image:</p>
+        <img src="{{ row.image2.url }}" alt="Profile Image" width="120" class="rounded shadow-sm">
+      </div>
+    {% endif %}
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="mb-3">
+        <label for="image3" class="form-label">Masterplan Image</label>
+        <input type="file" class="form-control" id="image3" name="image3" accept="image/*">
+         {% if row.image3 %}
+      <div class="mt-2">
+        <p class="mb-1">Current Image:</p>
+        <img src="{{ row.image3.url }}" alt="Profile Image" width="120" class="rounded shadow-sm">
+      </div>
+    {% endif %}
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="mb-3">
+        <label for="video" class="form-label">Video</label>
+        <input type="file" class="form-control" id="video" name="video" accept="video/*">
+        {% if row.video %}<small>Existing: <a href="{{ row.video.url }}" target="_blank">View Video</a></small>{% endif %}
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="mb-3">
+        <label for="brochure" class="form-label">Brochure</label>
+        <input type="file" class="form-control" id="brochure" name="brochure" accept=".pdf,.doc,.docx">
+        {% if row.brochure %}<small>Existing: <a href="{{ row.brochure.url }}" target="_blank">View Brochure</a></small>{% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+
+              <!-- Step 5: Amenities -->
+              <div class="mb-4">
+                <h6 class="fw-semibold mb-3 bg-light p-2 rounded">Step 5: Amenities</h6>
+                <div class="row">
+                  <div class="col-md-5">
+                    <label class="form-label">Available amenities</label>
+                    <div class="border rounded p-3" style="height: 300px; overflow-y: auto;">
+                      <input type="text" class="form-control mb-3" placeholder="Filter" id="amenityFilter">
+                      <div class="amenity-list">
+                        {% for amenity in amenities %}
+                          {% if row and amenity in row.amenities.all %}
+                            {# already chosen → skip here #}
+                          {% else %}
+                            <div class="form-check">
+                              <input class="form-check-input" type="checkbox" value="{{ amenity.id }}" id="amenity{{ amenity.id }}">
+                              <label class="form-check-label" for="amenity{{ amenity.id }}">{{ amenity.name }}</label>
+                            </div>
+                          {% endif %}
+                        {% endfor %}
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-md-2 d-flex flex-column justify-content-center align-items-center">
+                    <button type="button" class="btn btn-outline-primary mb-2" id="moveRight">→</button>
+                    <button type="button" class="btn btn-outline-secondary" id="moveLeft">←</button>
+                  </div>
+                  <div class="col-md-5">
+                    <label class="form-label">Chosen amenities</label>
+                    <div class="border rounded p-3" style="height: 300px; overflow-y: auto;">
+                      <div id="chosenAmenities">
+                       <div id="chosenAmenities">
+  {% if selected_amenities %}
+    {% for amenity in amenities %}
+      {% if amenity.id in selected_amenities %}
+        <div class="form-check">
+          <input class="form-check-input" type="checkbox" name="amenities" value="{{ amenity.id }}" id="chosenAmenity{{ amenity.id }}" checked>
+          <label class="form-check-label" for="chosenAmenity{{ amenity.id }}">{{ amenity.name }}</label>
+        </div>
+      {% endif %}
+    {% endfor %}
+  {% endif %}
+</div>
+
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Step 6: Payment Plans -->
+              <div class="mb-4">
+                <h6 class="fw-semibold mb-3 bg-light p-2 rounded">Step 6: Payment Plans</h6>
+                <div id="paymentPlansContainer">
+               {% if payment_plans %}
+  {% for plan in payment_plans %}
+    <div class="row payment-plan-row mb-3">
+      <div class="col-md-6">
+        <input type="text" name="payment_name[]" class="form-control" value="{{ plan.payment_name }}">
+      </div>
+      <div class="col-md-5">
+        <input type="number" name="payment_amount[]" class="form-control" value="{{ plan.payment_amount }}">
+      </div>
+      <div class="col-md-1 d-flex align-items-center">
+        <button type="button" class="btn btn-danger remove-plan">✕</button>
+      </div>
+    </div>
+  {% endfor %}
+{% else %}
+  <div class="row payment-plan-row mb-3">
+    <div class="col-md-6">
+      <input type="text" name="payment_name[]" class="form-control" placeholder="Plan name">
+    </div>
+    <div class="col-md-5">
+      <input type="number" name="payment_amount[]" class="form-control" placeholder="Amount">
+    </div>
+    <div class="col-md-1 d-flex align-items-center">
+      <button type="button" class="btn btn-danger remove-plan">✕</button>
+    </div>
+  </div>
+{% endif %}
+
+
+                </div>
+                <button type="button" id="addPaymentPlan" class="btn btn-outline-primary btn-sm mt-2">+ Add Payment Plan</button>
+              </div>
+
+              <!-- Submit Button -->
+              <div class="row">
+                <div class="col-12 text-end">
+                  <button type="submit" class="btn btn-primary"><i class="ri-save-line me-1"></i>Update Property</button>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</main>
+<!-- ✅ COMPLETE VERSION - Replace all scripts with this -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<script>
+// ✅ Property Data Object
+const propertyData = {
+    looking_to: "{{ row.looking_to|default:'' }}",
+    possession: "{{ row.possession|default:'' }}",
+    available_from: "{{ row.available_from|default:'' }}",
+    available_date: "{{ row.available_date|default:'' }}",
+    possession_date: "{{ row.possession_date|default:'' }}",
+    rent_type: "{{ row.rent_type|default:'' }}",
+    rent: "{{ row.rent_price|default:'' }}",
+    lease: "{{ row.lease|default:'' }}",
+    maintenance_amount: "{{ row.maintenance_price|default:'' }}",
+    currency: "{{ row.currency|default:'' }}",
+    expected_price: "{{ row.expected_price|default:'' }}",
+    all_inclusive: {{ row.all_inclusive|yesno:"true,false" }},
+    price_negotiable: {{ row.price_negotiable|yesno:"true,false" }},
+    bedrooms: {{ row.bedrooms|default:0 }},
+    bathrooms: {{ row.bathrooms|default:0 }},
+    balconies: {{ row.balconies|default:0 }},
+    carpet_area: {{ row.carpet_area|default:0 }},
+    builtup_area: {{ row.builtup_area|default:0 }},
+    super_builtup_area: {{ row.super_builtup_area|default:0 }},
+    furnishing_status: "{{ row.furnishing_status|default:'furnished' }}",
+    plot_area: "{{ row.ploat_area|default:'' }}",
+    plot_no: "{{ row.ploat_no|default:'' }}",
+    loan_available: "{{ row.loan_available|default:'' }}",
+    facing: "{{ row.facing|default:'' }}",
+    area_unit: "{{ row.area_unit|default:'' }}",
+    description: `{{ row.description|default:''|escapejs }}`,
+    parking_spaces: "{{ row.parking_spaces|default:'' }}",
+    parking_type: "{{ row.parking_type|default:'' }}"
+};
+</script>
+
+<script>
+$(document).ready(function(){
+
+  // ============================================
+  // 1. Property Type Change
+  // ============================================
+  $('#lookingTo').on('change', function(){
+    const lookingToId = $(this).val();
+    $('#propertyType').html('<option>Loading...</option>');
+    
+    $.get('/dashboard/ajax/property-types/' + lookingToId + '/', function(data){
+      let opt = '<option disabled selected>Select Property Type</option>';
+      data.forEach(item => opt += '<option value="' + item.id + '">' + item.name + '</option>');
+      $('#propertyType').html(opt);
+    }).fail(function(){
+      $('#propertyType').html('<option disabled>Error loading types</option>');
+    });
+  });
+
+  // ============================================
+  // 2. Country Change
+  // ============================================
+  $('#country').on('change', function(){
+    let countryId = $(this).val();
+    let countryName = $(this).find(':selected').data('name');
+
+    // Fetch Currency
+    $.get('/dashboard/ajax/country-info/' + countryId + '/', function(data){
+      $('#currency').val(data.currency || '');
+    });
+
+    // Fetch Cities
+    $('#city').html('<option>Loading...</option>');
+    $.ajax({
+      url: 'https://countriesnow.space/api/v0.1/countries/cities',
+      method: 'POST',
+      data: JSON.stringify({ country: countryName }),
+      contentType: "application/json",
+      success: function(res){
+        $('#city').empty().append('<option disabled selected>Select City</option>');
+        (res.data || []).forEach(city => $('#city').append('<option value="' + city + '">' + city + '</option>'));
+      },
+      error: function(){
+        $('#city').html('<option disabled>Error loading cities</option>');
+      }
+    });
+  });
+
+  // ============================================
+  // 3. Payment Plans
+  // ============================================
+  $('#addPaymentPlan').on('click', function(){
+    $('#paymentPlansContainer').append(
+      '<div class="row payment-plan-row mb-3">' +
+        '<div class="col-md-6"><input type="text" name="payment_name[]" class="form-control" placeholder="Plan name"></div>' +
+        '<div class="col-md-5"><input type="number" name="payment_amount[]" class="form-control" placeholder="Amount"></div>' +
+        '<div class="col-md-1 d-flex align-items-center"><button type="button" class="btn btn-danger remove-plan">✕</button></div>' +
+      '</div>'
+    );
+  });
+  
+  $(document).on('click', '.remove-plan', function(){ 
+    $(this).closest('.payment-plan-row').remove(); 
+  });
+
+  // ============================================
+  // 4. Amenities
+  // ============================================
+  $('#moveRight').on('click', function(){
+    $('.amenity-list input:checked').each(function(){
+      let id = $(this).val();
+      let label = $('label[for="amenity' + id + '"]').text();
+      $('#chosenAmenities').append(
+        '<div class="form-check">' +
+          '<input class="form-check-input" type="checkbox" name="amenities" value="' + id + '" id="chosenAmenity' + id + '" checked>' +
+          '<label class="form-check-label" for="chosenAmenity' + id + '">' + label + '</label>' +
+        '</div>'
+      );
+      $(this).closest('.form-check').remove();
+    });
+  });
+
+  $('#moveLeft').on('click', function(){
+    $('#chosenAmenities input:checked').each(function(){
+      let id = $(this).val();
+      let label = $('label[for="chosenAmenity' + id + '"]').text();
+      $('.amenity-list').append(
+        '<div class="form-check">' +
+          '<input class="form-check-input" type="checkbox" value="' + id + '" id="amenity' + id + '">' +
+          '<label class="form-check-label" for="amenity' + id + '">' + label + '</label>' +
+        '</div>'
+      );
+      $(this).closest('.form-check').remove();
+    });
+  });
+
+  // ============================================
+  // 5. Amenity Filter
+  // ============================================
+  $('#amenityFilter').on('keyup', function(){
+    let searchText = $(this).val().toLowerCase();
+    $('.amenity-list .form-check').each(function(){
+      $(this).toggle($(this).text().toLowerCase().includes(searchText));
+    });
+  });
+
+  // ============================================
+  // 6. Toggle Fields Based on Looking To
+  // ============================================
+  function toggleFields() {
+    const val = $('#lookingTo').val();
+    const container = $('#dynamicFieldsContainer');
+    container.empty();
+
+    // Hide beds/baths/balconies for Commercial
+    if (val == 3 || val == 4) {
+      $('#bedrooms, #bathrooms, #balconies').closest('.col-md-4').hide();
+    } else {
+      $('#bedrooms, #bathrooms, #balconies').closest('.col-md-4').show();
+    }
+
+    // Hide price fields for Rent
+    if(val == 2 || val == 4){
+      $('#expectedPrice').closest('.col-md-6').hide();
+      $('#currency').closest('.col-md-2').hide();
+      $('#priceNegotiable, #allInclusive').closest('.form-check').hide();
+    } else {
+      $('#expectedPrice').closest('.col-md-6').show();
+      $('#currency').closest('.col-md-2').show();
+      $('#priceNegotiable, #allInclusive').closest('.form-check').show();
+    }
+
+    // Show Rent-specific fields
+    if (val == 2 || val == 4) {
+      const leaseField = 
+        '<div class="row">' +
+          '<div class="col-md-4">' +
+            '<div id="companyLeaseWrapper" class="mb-3">' +
+              '<label class="form-label">Company Lease</label>' +
+              '<select id="companyLease" name="lease" class="form-select">' +
+                '<option value="" disabled>Select Option</option>' +
+                '<option value="Yes" ' + (propertyData.lease == 'Yes' ? 'selected' : '') + '>Yes</option>' +
+                '<option value="No" ' + (propertyData.lease == 'No' ? 'selected' : '') + '>No</option>' +
+              '</select>' +
+            '</div>' +
+          '</div>' +
+          '<div class="col-md-4">' +
+            '<div id="availableFromWrapper" class="mb-3">' +
+              '<label class="form-label">Available From</label>' +
+              '<select id="availableFrom" name="available_from" class="form-select">' +
+                '<option value="" disabled>Select Option</option>' +
+                '<option value="Immediately" ' + (propertyData.available_from == 'Immediately' ? 'selected' : '') + '>Immediately</option>' +
+                '<option value="Later" ' + (propertyData.available_from == 'Later' ? 'selected' : '') + '>Later</option>' +
+              '</select>' +
+            '</div>' +
+          '</div>' +
+          '<div class="col-md-4">' +
+            '<div class="mb-3">' +
+              '<label class="form-label">Rent In</label>' +
+              '<select name="rent_type" class="form-select">' +
+                '<option value="" disabled>Select Option</option>' +
+                '<option value="Monthly" ' + (propertyData.rent_type == 'Monthly' ? 'selected' : '') + '>Monthly</option>' +
+                '<option value="Yearly" ' + (propertyData.rent_type == 'Yearly' ? 'selected' : '') + '>Yearly</option>' +
+                '<option value="Half-Yearly" ' + (propertyData.rent_type == 'Half-Yearly' ? 'selected' : '') + '>Half-Yearly</option>' +
+                '<option value="Quarterly" ' + (propertyData.rent_type == 'Quarterly' ? 'selected' : '') + '>Quarterly</option>' +
+                '<option value="Daily" ' + (propertyData.rent_type == 'Daily' ? 'selected' : '') + '>Daily</option>' +
+              '</select>' +
+            '</div>' +
+          '</div>' +
+          '<div class="col-md-2">' +
+            '<div class="mb-3">' +
+              '<label class="form-label">Currency</label>' +
+              '<input type="text" class="form-control" name="currency" value="' + propertyData.currency + '" readonly>' +
+            '</div>' +
+          '</div>' +
+          '<div class="col-md-5">' +
+            '<div class="mb-3">' +
+              '<label class="form-label">Rent</label>' +
+              '<input type="number" name="rent_price" class="form-control" value="' + propertyData.rent + '">' +
+            '</div>' +
+          '</div>' +
+          '<div class="col-md-5">' +
+            '<div class="mb-3">' +
+              '<label class="form-label">Maintenance Price</label>' +
+              '<input type="number" name="maintenance_price" class="form-control" value="' + propertyData.maintenance_amount + '">' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+      container.append(leaseField);
+
+      if(propertyData.available_from === 'Later') {
+        setTimeout(function() {
+          if (!$('#availableDateWrapper').length) {
+            $('#availableFromWrapper').after(
+              '<div class="col-md-12">' +
+                '<div id="availableDateWrapper" class="mb-3">' +
+                  '<label class="form-label">Available Date</label>' +
+                  '<input type="date" name="available_date" class="form-control" value="' + propertyData.available_date + '">' +
+                '</div>' +
+              '</div>'
+            );
+          }
+        }, 100);
+      }
+    }
+    else if (val == 1 || val == 3 || val == 5) {
+      const possessionField = 
+        '<div class="col-md-12">' +
+          '<div id="possessionWrapper" class="mb-3">' +
+            '<label class="form-label">Possession</label>' +
+            '<select id="possession" name="possession" class="form-select">' +
+              '<option value="" disabled>Select Option</option>' +
+              '<option value="Ready to Use" ' + (propertyData.possession === 'Ready to Use' ? 'selected' : '') + '>Ready to Use</option>' +
+              '<option value="Under Construction" ' + (propertyData.possession === 'Under Construction' ? 'selected' : '') + '>Under Construction</option>' +
+            '</select>' +
+          '</div>' +
+        '</div>';
+      container.append(possessionField);
+
+      if(propertyData.possession === 'Under Construction') {
+        setTimeout(function() {
+          if (!$('#possessionDateWrapper').length) {
+            $('#possessionWrapper').after(
+              '<div class="col-md-12">' +
+                '<div id="possessionDateWrapper" class="mb-3">' +
+                  '<label class="form-label">Possession Date</label>' +
+                  '<input type="date" name="possession_date" class="form-control" value="' + propertyData.possession_date + '">' +
+                '</div>' +
+              '</div>'
+            );
+          }
+        }, 100);
+      }
+    }
+  }
+
+   toggleFields();
+  $('#lookingTo').on('change', toggleFields);
+
+  // ============================================
+  // Check Property Type on Page Load
+  // ============================================
+  function loadPropertyTypeFields() {
+    const selectedPropertyType = $('#propertyType').val();
+    if (selectedPropertyType) {
+      $.get('/dashboard/ajax/property-type/' + selectedPropertyType + '/', function(data) {
+        if (data.plot == 1) {
+          // 🏞️ PLOT FIELDS - COMPLETE
+          $('#propertyProfileFields').html(
+            '<div class="col-md-4">' +
+              '<div class="mb-3">' +
+                '<label class="form-label">Area in</label>' +
+                '<select name="area_unit" class="form-select">' +
+                  '<option value="" disabled>Select Option</option>' +
+                  '<option value="Sq.Ft" ' + (propertyData.area_unit == 'Sq.Ft' ? 'selected' : '') + '>Sq.Ft</option>' +
+                  '<option value="sq.Yd" ' + (propertyData.area_unit == 'sq.Yd' ? 'selected' : '') + '>sq.Yd</option>' +
+                  '<option value="Sq.Mt" ' + (propertyData.area_unit == 'Sq.Mt' ? 'selected' : '') + '>Sq.Mt</option>' +
+                  '<option value="Acre" ' + (propertyData.area_unit == 'Acre' ? 'selected' : '') + '>Acre</option>' +
+                '</select>' +
+              '</div>' +
+            '</div>' +
+            '<div class="col-md-4">' +
+              '<div class="mb-3">' +
+                '<label class="form-label">Plot Area</label>' +
+                '<input type="number" class="form-control" name="ploat_area" min="0" value="' + propertyData.plot_area + '">' +
+              '</div>' +
+            '</div>' +
+            '<div class="col-md-4">' +
+              '<div class="mb-3">' +
+                '<label class="form-label">Plot Number</label>' +
+                '<input type="text" class="form-control" name="ploat_no" value="' + propertyData.plot_no + '">' +
+              '</div>' +
+            '</div>' +
+            '<div class="col-md-2">' +
+              '<div class="mb-3">' +
+                '<label class="form-label">Loan Available</label>' +
+                '<select class="form-select" name="loan_available">' +
+                  '<option value="" disabled>Select Option</option>' +
+                  '<option value="Yes" ' + (propertyData.loan_available === "Yes" ? 'selected' : '') + '>Yes</option>' +
+                  '<option value="No" ' + (propertyData.loan_available === "No" ? 'selected' : '') + '>No</option>' +
+                '</select>' +
+              '</div>' +
+            '</div>' +
+            '<div class="col-md-2">' +
+              '<div class="mb-3">' +
+                '<label class="form-label">Currency</label>' +
+                '<input type="text" class="form-control" id="currency" name="currency" readonly value="' + propertyData.currency + '">' +
+              '</div>' +
+            '</div>' +
+            '<div class="col-md-4">' +
+              '<div class="mb-3">' +
+                '<label class="form-label">Expected Price</label>' +
+                '<input type="number" class="form-control" id="expectedPrice" name="expected_price" min="0" value="' + propertyData.expected_price + '">' +
+              '</div>' +
+            '</div>' +
+            '<div class="col-md-2">' +
+              '<div class="mt-5 mb-3">' +
+                '<div class="form-check form-switch">' +
+                  '<input class="form-check-input" type="checkbox" id="allInclusive" name="all_inclusive" ' + (propertyData.all_inclusive ? 'checked' : '') + '>' +
+                  '<label class="form-check-label">All inclusive</label>' +
+                '</div>' +
+                '<div class="form-check form-switch">' +
+                  '<input class="form-check-input" type="checkbox" id="priceNegotiable" name="price_negotiable" ' + (propertyData.price_negotiable ? 'checked' : '') + '>' +
+                  '<label class="form-check-label">Price negotiable</label>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="col-md-2">' +
+              '<div class="mb-3">' +
+                '<label class="form-label">Facing</label>' +
+                '<select class="form-select" name="facing">' +
+                  '<option disabled>Select value</option>' +
+                  '<option value="north" ' + (propertyData.facing === "north" ? 'selected' : '') + '>North</option>' +
+                  '<option value="south" ' + (propertyData.facing === "south" ? 'selected' : '') + '>South</option>' +
+                  '<option value="east" ' + (propertyData.facing === "east" ? 'selected' : '') + '>East</option>' +
+                  '<option value="west" ' + (propertyData.facing === "west" ? 'selected' : '') + '>West</option>' +
+                '</select>' +
+              '</div>' +
+            '</div>'
+          );
+        }
+        toggleFields();
+      });
+    }
+  }
+  
+  // Load fields on page ready
+  loadPropertyTypeFields();
+  // ============================================
+  // 7. Available From Change
+  // ============================================
+  $(document).on('change', '#availableFrom', function(){
+    if ($(this).val() === 'Later') {
+      if (!$('#availableDateWrapper').length) {
+        $(this).closest('#availableFromWrapper').after(
+          '<div class="col-md-12">' +
+            '<div id="availableDateWrapper" class="mb-3">' +
+              '<label class="form-label">Available Date</label>' +
+              '<input type="date" name="available_date" class="form-control" value="' + propertyData.available_date + '">' +
+            '</div>' +
+          '</div>'
+        );
+      }
+    } else {
+      $('#availableDateWrapper').remove();
+    }
+  });
+
+  // ============================================
+  // 8. Possession Change
+  // ============================================
+  $(document).on('change', '#possession', function(){
+    if ($(this).val() === 'Under Construction') {
+      if (!$('#possessionDateWrapper').length) {
+        $(this).closest('#possessionWrapper').after(
+          '<div class="col-md-12">' +
+            '<div id="possessionDateWrapper" class="mb-3">' +
+              '<label class="form-label">Possession Date</label>' +
+              '<input type="date" name="possession_date" class="form-control" value="' + propertyData.possession_date + '">' +
+            '</div>' +
+          '</div>'
+        );
+      }
+    } else {
+      $('#possessionDateWrapper').remove();
+    }
+  });
+
+  // ============================================
+  // 9. Property Type Change - COMPLETE FIELDS
+  // ============================================
+  $('#propertyType').on('change', function() {
+    const typeId = $(this).val();
+
+    $.get('/dashboard/ajax/property-type/' + typeId + '/', function(data) {
+      
+      if (data.plot == 1) {
+        // 🏞️ PLOT FIELDS - COMPLETE
+        $('#propertyProfileFields').html(
+          '<div class="col-md-4">' +
+            '<div class="mb-3">' +
+              '<label class="form-label">Area in</label>' +
+              '<select name="area_unit" class="form-select">' +
+                '<option value="" disabled>Select Option</option>' +
+                '<option value="Sq.Ft" ' + (propertyData.area_unit == 'Sq.Ft' ? 'selected' : '') + '>Sq.Ft</option>' +
+                '<option value="sq.Yd" ' + (propertyData.area_unit == 'sq.Yd' ? 'selected' : '') + '>sq.Yd</option>' +
+                '<option value="Sq.Mt" ' + (propertyData.area_unit == 'Sq.Mt' ? 'selected' : '') + '>Sq.Mt</option>' +
+                '<option value="Acre" ' + (propertyData.area_unit == 'Acre' ? 'selected' : '') + '>Acre</option>' +
+              '</select>' +
+            '</div>' +
+          '</div>' +
+          '<div class="col-md-4">' +
+            '<div class="mb-3">' +
+              '<label class="form-label">Plot Area</label>' +
+              '<input type="number" class="form-control" name="ploat_area" min="0" value="' + propertyData.plot_area + '">' +
+            '</div>' +
+          '</div>' +
+          '<div class="col-md-4">' +
+            '<div class="mb-3">' +
+              '<label class="form-label">Plot Number</label>' +
+              '<input type="text" class="form-control" name="ploat_no" value="' + propertyData.plot_no + '">' +
+            '</div>' +
+          '</div>' +
+          '<div class="col-md-2">' +
+            '<div class="mb-3">' +
+              '<label class="form-label">Loan Available</label>' +
+              '<select class="form-select" name="loan_available">' +
+                '<option value="" disabled>Select Option</option>' +
+                '<option value="Yes" ' + (propertyData.loan_available === "Yes" ? 'selected' : '') + '>Yes</option>' +
+                '<option value="No" ' + (propertyData.loan_available === "No" ? 'selected' : '') + '>No</option>' +
+              '</select>' +
+            '</div>' +
+          '</div>' +
+          '<div class="col-md-2">' +
+            '<div class="mb-3">' +
+              '<label class="form-label">Currency</label>' +
+              '<input type="text" class="form-control" id="currency" name="currency" readonly value="' + propertyData.currency + '">' +
+            '</div>' +
+          '</div>' +
+          '<div class="col-md-4">' +
+            '<div class="mb-3">' +
+              '<label class="form-label">Expected Price</label>' +
+              '<input type="number" class="form-control" id="expectedPrice" name="expected_price" min="0" value="' + propertyData.expected_price + '">' +
+            '</div>' +
+          '</div>' +
+          '<div class="col-md-2">' +
+            '<div class="mt-5 mb-3">' +
+              '<div class="form-check form-switch">' +
+                '<input class="form-check-input" type="checkbox" id="allInclusive" name="all_inclusive" ' + (propertyData.all_inclusive ? 'checked' : '') + '>' +
+                '<label class="form-check-label">All inclusive</label>' +
+              '</div>' +
+              '<div class="form-check form-switch">' +
+                '<input class="form-check-input" type="checkbox" id="priceNegotiable" name="price_negotiable" ' + (propertyData.price_negotiable ? 'checked' : '') + '>' +
+                '<label class="form-check-label">Price negotiable</label>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="col-md-2">' +
+            '<div class="mb-3">' +
+              '<label class="form-label">Facing</label>' +
+              '<select class="form-select" name="facing">' +
+                '<option disabled>Select value</option>' +
+                '<option value="north" ' + (propertyData.facing === "north" ? 'selected' : '') + '>North</option>' +
+                '<option value="south" ' + (propertyData.facing === "south" ? 'selected' : '') + '>South</option>' +
+                '<option value="east" ' + (propertyData.facing === "east" ? 'selected' : '') + '>East</option>' +
+                '<option value="west" ' + (propertyData.facing === "west" ? 'selected' : '') + '>West</option>' +
+              '</select>' +
+            '</div>' +
+          '</div>'
+        );
+      } else {
+        // 🏢 APARTMENT FIELDS - COMPLETE
+        $('#propertyProfileFields').html(
+          '<div class="col-md-4">' +
+            '<div class="mb-3">' +
+              '<label class="form-label">Bedrooms <span class="text-danger">*</span></label>' +
+              '<input type="number" class="form-control" id="bedrooms" name="bedrooms" value="' + propertyData.bedrooms + '" min="0" required>' +
+            '</div>' +
+          '</div>' +
+          '<div class="col-md-4">' +
+            '<div class="mb-3">' +
+              '<label class="form-label">Bathrooms <span class="text-danger">*</span></label>' +
+              '<input type="number" class="form-control" id="bathrooms" name="bathrooms" value="' + propertyData.bathrooms + '" min="0" required>' +
+            '</div>' +
+          '</div>' +
+          '<div class="col-md-4">' +
+            '<div class="mb-3">' +
+              '<label class="form-label">Balconies <span class="text-danger">*</span></label>' +
+              '<input type="number" class="form-control" id="balconies" name="balconies" value="' + propertyData.balconies + '" min="0" required>' +
+            '</div>' +
+          '</div>' +
+          '<div class="col-md-4">' +
+            '<div class="mb-3">' +
+              '<label class="form-label">Area in</label>' +
+              '<select name="area_unit" class="form-select">' +
+                '<option value="" disabled>Select Option</option>' +
+                '<option value="Sq.Ft" ' + (propertyData.area_unit == 'Sq.Ft' ? 'selected' : '') + '>Sq.Ft</option>' +
+                '<option value="sq.Yd" ' + (propertyData.area_unit == 'sq.Yd' ? 'selected' : '') + '>sq.Yd</option>' +
+                '<option value="Sq.Mt" ' + (propertyData.area_unit == 'Sq.Mt' ? 'selected' : '') + '>Sq.Mt</option>' +
+                '<option value="Acre" ' + (propertyData.area_unit == 'Acre' ? 'selected' : '') + '>Acre</option>' +
+              '</select>' +
+            '</div>' +
+          '</div>' +
+          '<div class="col-md-4">' +
+            '<div class="mb-3">' +
+              '<label class="form-label">Carpet area <span class="text-danger">*</span></label>' +
+              '<input type="number" class="form-control" id="carpetArea" name="carpet_area" value="' + propertyData.carpet_area + '" min="0" required>' +
+            '</div>' +
+          '</div>' +
+          '<div class="col-md-4">' +
+            '<div class="mb-3">' +
+              '<label class="form-label">Builtup area</label>' +
+              '<input type="number" class="form-control" name="builtup_area" value="' + propertyData.builtup_area + '" min="0">' +
+            '</div>' +
+          '</div>' +
+          '<div class="col-md-6">' +
+            '<div class="mb-3">' +
+              '<label class="form-label">Super builtup area</label>' +
+              '<input type="number" class="form-control" name="super_builtup_area" value="' + propertyData.super_builtup_area + '" min="0">' +
+            '</div>' +
+          '</div>' +
+          '<div class="col-md-6">' +
+            '<div class="mb-3">' +
+              '<label class="form-label">Furnishing status <span class="text-danger">*</span></label>' +
+              '<select class="form-select" id="furnishingStatus" name="furnishing_status" required>' +
+                '<option value="furnished" ' + (propertyData.furnishing_status == 'furnished' ? 'selected' : '') + '>Furnished</option>' +
+                '<option value="semi_furnished" ' + (propertyData.furnishing_status == 'semi_furnished' ? 'selected' : '') + '>Semi Furnished</option>' +
+                '<option value="unfurnished" ' + (propertyData.furnishing_status == 'unfurnished' ? 'selected' : '') + '>Unfurnished</option>' +
+              '</select>' +
+            '</div>' +
+          '</div>' +
+          '<div class="col-md-2">' +
+            '<div class="mb-3">' +
+              '<label class="form-label">Currency</label>' +
+              '<input type="text" class="form-control" id="currency" name="currency" value="' + propertyData.currency + '" readonly>' +
+            '</div>' +
+          '</div>' +
+          '<div class="col-md-6">' +
+            '<div class="mb-3">' +
+              '<label class="form-label">Expected price</label>' +
+              '<input type="number" class="form-control" id="expectedPrice" name="expected_price" value="' + propertyData.expected_price + '" min="0">' +
+            '</div>' +
+          '</div>' +
+          '<div class="col-md-4">' +
+            '<div class="mt-5 mb-3">' +
+              '<div class="form-check form-switch">' +
+                '<input class="form-check-input" type="checkbox" id="allInclusive" name="all_inclusive" ' + (propertyData.all_inclusive ? 'checked' : '') + '>' +
+                '<label class="form-check-label">All inclusive</label>' +
+              '</div>' +
+              '<div class="form-check form-switch">' +
+                '<input class="form-check-input" type="checkbox" id="priceNegotiable" name="price_negotiable" ' + (propertyData.price_negotiable ? 'checked' : '') + '>' +
+                '<label class="form-check-label">Price negotiable</label>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="col-md-12">' +
+            '<div class="mb-3">' +
+              '<label class="form-label">Description</label>' +
+              '<textarea class="form-control" id="description" name="description" rows="6">' + propertyData.description + '</textarea>' +
+            '</div>' +
+          '</div>' +
+          '<div class="col-md-4">' +
+            '<div class="mb-3">' +
+              '<label class="form-label">Covered Parking spaces <span class="text-danger">*</span></label>' +
+              '<input type="number" class="form-control" name="parking_spaces" value="' + propertyData.parking_spaces + '" min="0" required>' +
+            '</div>' +
+          '</div>' +
+          '<div class="col-md-4">' +
+            '<div class="mb-3">' +
+              '<label class="form-label">Open Parking spaces <span class="text-danger">*</span></label>' +
+              '<input type="number" class="form-control" name="parking_type" value="' + propertyData.parking_type + '" min="0" required>' +
+            '</div>' +
+          '</div>' +
+          '<div class="col-md-4">' +
+            '<div class="mb-3">' +
+              '<label class="form-label">Facing</label>' +
+              '<select class="form-select" id="facing" name="facing">' +
+                '<option disabled>Select value</option>' +
+                '<option value="north" ' + (propertyData.facing === "north" ? 'selected' : '') + '>North</option>' +
+                '<option value="south" ' + (propertyData.facing === "south" ? 'selected' : '') + '>South</option>' +
+                '<option value="east" ' + (propertyData.facing === "east" ? 'selected' : '') + '>East</option>' +
+                '<option value="west" ' + (propertyData.facing === "west" ? 'selected' : '') + '>West</option>' +
+              '</select>' +
+            '</div>' +
+          '</div>'
+        );
+      }
+
+      toggleFields();
+    }).fail(function(){
+      alert('Error loading property type information');
+    });
+  });
+
+});
+</script>
+{% endblock content %}
