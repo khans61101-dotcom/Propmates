@@ -162,7 +162,7 @@ class PropertyListView(APIView):
 
 class PropertyDeleteView(APIView):
     def delete(self, request, pk):
-        user = get_logged_in_user(request)
+        
        
         property_obj = get_object_or_404(UserProperty, pk=pk)
         property_obj.delete()
