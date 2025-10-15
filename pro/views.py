@@ -220,7 +220,7 @@ class PropertyStepView(APIView):
 
         try:
             property_obj = UserProperty.objects.get(id=property_id, user=request.user)
-        except Property.DoesNotExist:
+        except UserProperty.DoesNotExist:
             return Response({"error": "Property not found"}, status=404)
 
         serializer = PropertySerializer(property_obj, data=data, partial=True)

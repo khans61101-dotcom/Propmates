@@ -24,9 +24,8 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = 'django-insecure-rok=mr&+uo7&p!8wam2%0jal=negx(y&083ui&v*v$!yrs(@#b'
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = False
 
-ALLOWED_HOSTS = ["*"]
 
 
 # Application definition
@@ -79,11 +78,11 @@ TEMPLATES = [
 ]
 
 WSGI_APPLICATION = 'property.wsgi.application'
+ALLOWED_HOSTS = ['103.118.17.87']
 
 CSRF_TRUSTED_ORIGINS = [
-
-    "https://pestosoft.in",
-    "https://www.pestosoft.in"
+    'http://103.118.17.87',
+    'https://103.118.17.87',
 ]
 CORS_ALLOWED_ORIGINS = [
     "http://localhost:5173",
@@ -115,12 +114,12 @@ CORS_ALLOW_HEADERS = [
 ]
 DATABASES = {
     'default': {
-        'ENGINE': 'django.db.backends.mysql',
-        'NAME': 'property',
-        'USER': 'root',
-        'PASSWORD': '',
+       'ENGINE': 'django.db.backends.mysql',
+        'NAME': 'namami_property',
+        'USER': 'namami_pawan',
+        'PASSWORD': 'Namami1234@',
         'HOST': 'localhost',
-        'PORT': '3306',
+        'PORT': '3306',
         
     }
 }
