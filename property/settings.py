@@ -78,15 +78,16 @@ TEMPLATES = [
 ]
 
 WSGI_APPLICATION = 'property.wsgi.application'
-ALLOWED_HOSTS = ['103.118.17.87']
+ALLOWED_HOSTS = ['*']
 
 CSRF_TRUSTED_ORIGINS = [
-    'http://103.118.17.87',
-    'https://103.118.17.87',
+   'https://propmatez.onrender.com/',
+   'http://localhost:5173',
 ]
 CORS_ALLOWED_ORIGINS = [
     "http://localhost:5173",
     "https://pestosoft.in",
+    'https://propmatez.onrender.com/',
 ]
 CORS_ALLOW_CREDENTIALS =True
 # Database
