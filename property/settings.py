@@ -114,9 +114,9 @@ CORS_ALLOW_HEADERS = [
 DATABASES = {
     'default': {
        'ENGINE': 'django.db.backends.mysql',
-        'NAME': 'namami_property',
-        'USER': 'namami_pawan',
-        'PASSWORD': 'Namami1234@',
+        'NAME': 'prakruti_property',
+        'USER': 'prakruti_sciencecentergawlior',
+        'PASSWORD': 'sciencecenter123@',
         'HOST': 'localhost',
         'PORT': '3306',
         
