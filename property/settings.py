@@ -118,7 +118,7 @@ DATABASES = {
         'USER': 'prakruti_sciencecentergawlior',
         'PASSWORD': 'sciencecenter123@',
         'HOST': 'localhost',
-        'PORT': '3306',
+       'PORT':'3306',
         
     }
 }
