@@ -24,7 +24,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = 'django-insecure-rok=mr&+uo7&p!8wam2%0jal=negx(y&083ui&v*v$!yrs(@#b'
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = False
+DEBUG = True
 
 
 
@@ -81,13 +81,13 @@ WSGI_APPLICATION = 'property.wsgi.application'
 ALLOWED_HOSTS = ['*']
 
 CSRF_TRUSTED_ORIGINS = [
-   'https://propmatez.onrender.com/',
+   'http://72.60.219.2',
    'http://localhost:5173',
 ]
 CORS_ALLOWED_ORIGINS = [
     "http://localhost:5173",
-    "https://pestosoft.in",
-    'https://propmatez.onrender.com/',
+    "http://72.60.219.2",
+   
 ]
 CORS_ALLOW_CREDENTIALS =True
 # Database
@@ -118,8 +118,8 @@ DATABASES = {
         'NAME': 'prakruti_property',
         'USER': 'prakruti_sciencecentergawlior',
         'PASSWORD': 'sciencecenter123@',
-        'HOST': 'localhost',
-       'PORT':'3306',
+        'HOST': 'www.prakrutishala.org',
+        'PORT':'3306',
         
     }
 }
@@ -171,10 +171,9 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/5.2/howto/static-files/
 
-STATIC_URL = 'static/'
+STATIC_URL = '/static/'
 STATICFILES_DIRS = [BASE_DIR / "static"]
-# Default primary key field type
-# https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
+STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 SESSION_COOKIE_SAMESITE = 'Lax'  # or 'None' for cross-site

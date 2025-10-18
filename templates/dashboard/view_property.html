@@ -53,8 +53,8 @@
 
                           
                           <th>Name</th>
-                          <th>Country</th>
-                          <th>City</th>
+                          <th>Address</th>
+                        
 
 
                         
@@ -93,16 +93,16 @@
     <!-- Property Name -->
     <td>{{ row.name }}</td>
 
-   <td>
+   {% comment %} <td>
   {% if row.country %}
     {{ row.country.name }}
   {% else %}
     N/A
   {% endif %}
-</td>
+</td> {% endcomment %}
 
     <!-- City -->
-    <td>{{ row.city }}</td>
+    <td>{{ row.address }}</td>
 
     <td>
       <div class="dropdown dropdown-menu-end">
