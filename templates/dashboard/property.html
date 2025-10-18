@@ -238,7 +238,6 @@
                       id="selectedAddress"
                       class="form-control"
                       name="address"
-                      
                       placeholder="Address will appear here when you select a location"
                     />
                   </div>
@@ -838,379 +837,413 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <!-- Map Initialization Script -->
 <script>
-// 🗺️ MAP SETUP - Initialize map first
-let mapInstance;
-let markerInstance;
-let mapInitialized = false;
+  // 🗺️ MAP SETUP - Initialize map first
+  let mapInstance;
+  let markerInstance;
+  let mapInitialized = false;
 
-function initializeMap() {
-  if (mapInitialized) return;
-  
-  // Default location (Indore, India)
-  let defaultLat = 22.7196;
-  let defaultLng = 75.8577;
+  function initializeMap() {
+    if (mapInitialized) return;
 
-  // Create map
-  mapInstance = L.map('map').setView([defaultLat, defaultLng], 13);
+    // Default location (Indore, India)
+    let defaultLat = 22.7196;
+    let defaultLng = 75.8577;
 
-  // Add OpenStreetMap tile layer
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    maxZoom: 19,
-    attribution: '© OpenStreetMap'
-  }).addTo(mapInstance);
+    // Create map
+    mapInstance = L.map("map").setView([defaultLat, defaultLng], 13);
 
-  // Custom marker icon
-  const customIcon = L.icon({
-    iconUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png',
-    iconRetinaUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png',
-    shadowUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png',
-    iconSize: [25, 41],
-    iconAnchor: [12, 41],
-    popupAnchor: [1, -34],
-    shadowSize: [41, 41]
-  });
+    // Add OpenStreetMap tile layer
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 19,
+      attribution: "© OpenStreetMap",
+    }).addTo(mapInstance);
 
-  // Add draggable marker
-  markerInstance = L.marker([defaultLat, defaultLng], {
-    draggable: true,
-    icon: customIcon
-  }).addTo(mapInstance);
+    // Custom marker icon
+    const customIcon = L.icon({
+      iconUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png",
+      iconRetinaUrl:
+        "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png",
+      shadowUrl:
+        "https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png",
+      iconSize: [25, 41],
+      iconAnchor: [12, 41],
+      popupAnchor: [1, -34],
+      shadowSize: [41, 41],
+    });
 
-  markerInstance.bindPopup("<b>Selected Location</b><br>Drag to change!").openPopup();
+    // Add draggable marker
+    markerInstance = L.marker([defaultLat, defaultLng], {
+      draggable: true,
+      icon: customIcon,
+    }).addTo(mapInstance);
 
-  // Get input references
-  const latInput = document.getElementById('latitude');
-  const lngInput = document.getElementById('longitude');
-  const addressInput = document.getElementById('selectedAddress');
+    markerInstance
+      .bindPopup("<b>Selected Location</b><br>Drag to change!")
+      .openPopup();
 
-  // Function to get address from coordinates
-  async function getAddressFromCoords(lat, lng) {
-    try {
-      const response = await fetch(
-        `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`
-      );
-      const data = await response.json();
-      return data.display_name || 'Address not found';
-    } catch (error) {
-      console.error('Error fetching address:', error);
-      return 'Error fetching address';
-    }
-  }
+    // Get input references
+    const latInput = document.getElementById("latitude");
+    const lngInput = document.getElementById("longitude");
+    const addressInput = document.getElementById("selectedAddress");
 
-  // Function to update location
-  async function updateLocation(lat, lng, shouldGetAddress = true, zoomLevel = 15) {
-    markerInstance.setLatLng([lat, lng]);
-    mapInstance.setView([lat, lng], zoomLevel);
-    latInput.value = lat.toFixed(6);
-    lngInput.value = lng.toFixed(6);
-    
-    if (shouldGetAddress) {
-      addressInput.value = 'Fetching address...';
-      const address = await getAddressFromCoords(lat, lng);
-      addressInput.value = address;
-    }
-  }
-
-  // 🔍 SEARCH BUTTON
-  document.getElementById('searchBtn').addEventListener('click', async function() {
-    const query = document.getElementById('searchLocation').value.trim();
-    if (!query) {
-      alert('Please enter a location to search');
-      return;
-    }
-
-    this.innerHTML = '<i class="ri-loader-4-line"></i> Searching...';
-    this.disabled = true;
-
-    try {
-      const response = await fetch(
-        `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&limit=1`
-      );
-      const data = await response.json();
-      
-      if (data && data.length > 0) {
-        const lat = parseFloat(data[0].lat);
-        const lng = parseFloat(data[0].lon);
-        await updateLocation(lat, lng);
-        addressInput.value = data[0].display_name;
-      } else {
-        alert('Location not found. Please try another search.');
+    // Function to get address from coordinates
+    async function getAddressFromCoords(lat, lng) {
+      try {
+        const response = await fetch(
+          `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`
+        );
+        const data = await response.json();
+        return data.display_name || "Address not found";
+      } catch (error) {
+        console.error("Error fetching address:", error);
+        return "Error fetching address";
       }
-    } catch (error) {
-      console.error('Search error:', error);
-      alert('Error searching location');
-    } finally {
-      this.innerHTML = '<i class="ri-search-line"></i> Search';
-      this.disabled = false;
     }
-  });
 
-  // Enter key for search
-  document.getElementById('searchLocation').addEventListener('keypress', function(e) {
-    if (e.key === 'Enter') {
-      e.preventDefault();
-      document.getElementById('searchBtn').click();
-    }
-  });
+    // Function to update location
+    async function updateLocation(
+      lat,
+      lng,
+      shouldGetAddress = true,
+      zoomLevel = 15
+    ) {
+      markerInstance.setLatLng([lat, lng]);
+      mapInstance.setView([lat, lng], zoomLevel);
+      latInput.value = lat.toFixed(6);
+      lngInput.value = lng.toFixed(6);
 
-  // 📍 SET LAT/LNG BUTTON
-  document.getElementById('setLatLng').addEventListener('click', async function() {
-    const lat = parseFloat(latInput.value);
-    const lng = parseFloat(lngInput.value);
-    
-    if (isNaN(lat) || isNaN(lng)) {
-      alert('Please enter valid latitude and longitude');
-      return;
+      if (shouldGetAddress) {
+        addressInput.value = "Fetching address...";
+        const address = await getAddressFromCoords(lat, lng);
+        addressInput.value = address;
+      }
     }
-    
-    if (lat < -90 || lat > 90 || lng < -180 || lng > 180) {
-      alert('Invalid coordinates.\nLat: -90 to 90, Lng: -180 to 180');
-      return;
-    }
-    
-    await updateLocation(lat, lng);
-  });
 
-  // 🌍 GET CURRENT LOCATION BUTTON
-  document.getElementById('getCurrentLocation').addEventListener('click', function() {
-    if (navigator.geolocation) {
-      this.innerHTML = '<i class="ri-loader-4-line"></i> Getting...';
-      this.disabled = true;
-      
-      const btn = this;
-      navigator.geolocation.getCurrentPosition(
-        async function(position) {
-          const lat = position.coords.latitude;
-          const lng = position.coords.longitude;
-          await updateLocation(lat, lng);
-          btn.innerHTML = '<i class="ri-navigation-line"></i> Current';
-          btn.disabled = false;
-        },
-        function(error) {
-          alert('Unable to get location. Please enable location permission.');
-          btn.innerHTML = '<i class="ri-navigation-line"></i> Current';
-          btn.disabled = false;
+    // 🔍 SEARCH BUTTON
+    document
+      .getElementById("searchBtn")
+      .addEventListener("click", async function () {
+        const query = document.getElementById("searchLocation").value.trim();
+        if (!query) {
+          alert("Please enter a location to search");
+          return;
         }
-      );
-    } else {
-      alert('Geolocation is not supported by your browser');
-    }
-  });
 
-  // 🖱️ MARKER DRAG
-  markerInstance.on('dragend', async function(e) {
-    const position = markerInstance.getLatLng();
-    await updateLocation(position.lat, position.lng);
-  });
+        this.innerHTML = '<i class="ri-loader-4-line"></i> Searching...';
+        this.disabled = true;
 
-  // 🗺️ MAP CLICK
-  mapInstance.on('click', async function(e) {
-    await updateLocation(e.latlng.lat, e.latlng.lng);
-  });
+        try {
+          const response = await fetch(
+            `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(
+              query
+            )}&limit=1`
+          );
+          const data = await response.json();
 
-  // Initialize address
-  getAddressFromCoords(defaultLat, defaultLng).then(address => {
-    addressInput.value = address;
-  });
+          if (data && data.length > 0) {
+            const lat = parseFloat(data[0].lat);
+            const lng = parseFloat(data[0].lon);
+            await updateLocation(lat, lng);
+            addressInput.value = data[0].display_name;
+          } else {
+            alert("Location not found. Please try another search.");
+          }
+        } catch (error) {
+          console.error("Search error:", error);
+          alert("Error searching location");
+        } finally {
+          this.innerHTML = '<i class="ri-search-line"></i> Search';
+          this.disabled = false;
+        }
+      });
 
-  // 🌍 GLOBAL FUNCTION for Country/City Updates
-  window.updateMapLocation = async function(locationName, zoomLevel = 12) {
-    try {
-      const response = await fetch(
-        `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(locationName)}&limit=1`
-      );
-      const data = await response.json();
-      
-      if (data && data.length > 0) {
-        const lat = parseFloat(data[0].lat);
-        const lng = parseFloat(data[0].lon);
-        await updateLocation(lat, lng, true, zoomLevel);
-        addressInput.value = data[0].display_name;
+    // Enter key for search
+    document
+      .getElementById("searchLocation")
+      .addEventListener("keypress", function (e) {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          document.getElementById("searchBtn").click();
+        }
+      });
+
+    // 📍 SET LAT/LNG BUTTON
+    document
+      .getElementById("setLatLng")
+      .addEventListener("click", async function () {
+        const lat = parseFloat(latInput.value);
+        const lng = parseFloat(lngInput.value);
+
+        if (isNaN(lat) || isNaN(lng)) {
+          alert("Please enter valid latitude and longitude");
+          return;
+        }
+
+        if (lat < -90 || lat > 90 || lng < -180 || lng > 180) {
+          alert("Invalid coordinates.\nLat: -90 to 90, Lng: -180 to 180");
+          return;
+        }
+
+        await updateLocation(lat, lng);
+      });
+
+    // 🌍 GET CURRENT LOCATION BUTTON
+    document
+      .getElementById("getCurrentLocation")
+      .addEventListener("click", function () {
+        if (navigator.geolocation) {
+          this.innerHTML = '<i class="ri-loader-4-line"></i> Getting...';
+          this.disabled = true;
+
+          const btn = this;
+          navigator.geolocation.getCurrentPosition(
+            async function (position) {
+              const lat = position.coords.latitude;
+              const lng = position.coords.longitude;
+              await updateLocation(lat, lng);
+              btn.innerHTML = '<i class="ri-navigation-line"></i> Current';
+              btn.disabled = false;
+            },
+            function (error) {
+              alert(
+                "Unable to get location. Please enable location permission."
+              );
+              btn.innerHTML = '<i class="ri-navigation-line"></i> Current';
+              btn.disabled = false;
+            }
+          );
+        } else {
+          alert("Geolocation is not supported by your browser");
+        }
+      });
+
+    // 🖱️ MARKER DRAG
+    markerInstance.on("dragend", async function (e) {
+      const position = markerInstance.getLatLng();
+      await updateLocation(position.lat, position.lng);
+    });
+
+    // 🗺️ MAP CLICK
+    mapInstance.on("click", async function (e) {
+      await updateLocation(e.latlng.lat, e.latlng.lng);
+    });
+
+    // Initialize address
+    getAddressFromCoords(defaultLat, defaultLng).then((address) => {
+      addressInput.value = address;
+    });
+
+    // 🌍 GLOBAL FUNCTION for Country/City Updates
+    window.updateMapLocation = async function (locationName, zoomLevel = 12) {
+      try {
+        const response = await fetch(
+          `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(
+            locationName
+          )}&limit=1`
+        );
+        const data = await response.json();
+
+        if (data && data.length > 0) {
+          const lat = parseFloat(data[0].lat);
+          const lng = parseFloat(data[0].lon);
+          await updateLocation(lat, lng, true, zoomLevel);
+          addressInput.value = data[0].display_name;
+        }
+      } catch (error) {
+        console.error("Map update error:", error);
       }
-    } catch (error) {
-      console.error('Map update error:', error);
-    }
-  };
-  
-  // 🌍 Make marker and map accessible globally for locality updates
-  window.markerInstance = markerInstance;
-  window.mapInstance = mapInstance;
+    };
 
-  mapInitialized = true;
-}
+    // 🌍 Make marker and map accessible globally for locality updates
+    window.markerInstance = markerInstance;
+    window.mapInstance = mapInstance;
 
-// Initialize map when document is ready
-document.addEventListener("DOMContentLoaded", function() {
-  // Small delay to ensure map container is visible
-  setTimeout(initializeMap, 100);
-});
+    mapInitialized = true;
+  }
+
+  // Initialize map when document is ready
+  document.addEventListener("DOMContentLoaded", function () {
+    // Small delay to ensure map container is visible
+    setTimeout(initializeMap, 100);
+  });
 </script>
 <script>
-$(document).ready(function(){
+  $(document).ready(function () {
+    // 🌍 COUNTRY CHANGE
+    $("#country").on("change", function () {
+      let countryId = $(this).val();
+      $("#city").html("<option>Loading...</option>");
 
-  // 🌍 COUNTRY CHANGE
-  $('#country').on('change', function(){
-    let countryId = $(this).val();
-    $('#city').html('<option>Loading...</option>');
+      $.ajax({
+        url: `/dashboard/ajax/country-info/${countryId}/`,
+        method: "GET",
+        success: function (res) {
+          if (res.name) {
+            let countryName = res.name;
 
-    $.ajax({
-      url: `/dashboard/ajax/country-info/${countryId}/`,
-      method: 'GET',
-      success: function(res){
-        if(res.name){
-          let countryName = res.name;
-
-          // 🗺️ Update map to country location with country-level zoom
-          if (typeof window.updateMapLocation === 'function') {
-            window.updateMapLocation(countryName, 5);
-          }
-
-          // Get cities by country name
-          $.ajax({
-            url: 'https://countriesnow.space/api/v0.1/countries/cities',
-            method: 'POST',
-            data: JSON.stringify({ country: countryName }),
-            contentType: "application/json",
-            success: function(response){
-              $('#city').empty();
-              if(response.data && response.data.length > 0){
-                $('#city').append('<option selected disabled>Select City</option>');
-                response.data.forEach(function(city){
-                  $('#city').append('<option value="'+city+'">'+city+'</option>');
-                });
-              } else {
-                $('#city').append('<option disabled>No cities found</option>');
-              }
-            },
-            error: function(){
-              $('#city').html('<option disabled>Error fetching cities</option>');
+            // 🗺️ Update map to country location with country-level zoom
+            if (typeof window.updateMapLocation === "function") {
+              window.updateMapLocation(countryName, 5);
             }
-          });
-        }
-      }
-    });
-  });
 
-  // 🏙️ CITY CHANGE
-  $('#city').on('change', function(){
-    let cityName = $(this).val();
-    let countryName = $('#country option:selected').text().trim();
-    
-    if (cityName && cityName !== 'Select City' && cityName !== 'Loading...') {
-      if (typeof window.updateMapLocation === 'function') {
-        // Search with "City, Country" format for better accuracy
-        window.updateMapLocation(cityName + ', ' + countryName, 12);
-      }
-      
-      // 🏘️ Enable locality autocomplete for selected city
-      window.selectedCity = cityName;
-      window.selectedCountry = countryName;
-    }
-  });
-
-  // 🌍 When "Country" changes → update Currency (existing code)
-  $('#country').on('change', function() {
-    const countryId = $(this).val();
-    $.get(`/dashboard/ajax/country-info/${countryId}/`, function(data) {
-      $('#currency').val(data.currency || '');
-    });
-  });
-
-  // 🏘️ LOCALITY INPUT - Autocomplete with Nominatim
-  let localityTimeout;
-  let localitySuggestions = [];
-  
-  $('#locality').on('input', function(){
-    const localityInput = $(this).val().trim();
-    
-    // Clear previous timeout
-    clearTimeout(localityTimeout);
-    
-    // Remove existing suggestions
-    $('#localitySuggestions').remove();
-    
-    if (localityInput.length < 3) return;
-    
-    // Show loading indicator
-    if (!$('#localityLoading').length) {
-      $(this).after('<small id="localityLoading" class="text-muted ms-2">Searching...</small>');
-    }
-    
-    // Debounce API call
-    localityTimeout = setTimeout(function(){
-      const city = window.selectedCity || '';
-      const country = window.selectedCountry || '';
-      const searchQuery = localityInput + ', ' + city + ', ' + country;
-      
-      fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(searchQuery)}&limit=5`)
-        .then(response => response.json())
-        .then(data => {
-          $('#localityLoading').remove();
-          
-          if (data && data.length > 0) {
-            localitySuggestions = data;
-            
-            // Create suggestions dropdown
-            let suggestionsHtml = '<div id="localitySuggestions" class="list-group position-absolute" style="z-index: 1000; max-height: 200px; overflow-y: auto; width: calc(100% - 30px);">';
-            
-            data.forEach((item, index) => {
-              suggestionsHtml += `
-                <button type="button" class="list-group-item list-group-item-action locality-suggestion" data-index="${index}">
-                  <strong>${item.name}</strong><br>
-                  <small class="text-muted">${item.display_name}</small>
-                </button>
-              `;
+            // Get cities by country name
+            $.ajax({
+              url: "https://countriesnow.space/api/v0.1/countries/cities",
+              method: "POST",
+              data: JSON.stringify({ country: countryName }),
+              contentType: "application/json",
+              success: function (response) {
+                $("#city").empty();
+                if (response.data && response.data.length > 0) {
+                  $("#city").append(
+                    "<option selected disabled>Select City</option>"
+                  );
+                  response.data.forEach(function (city) {
+                    $("#city").append(
+                      '<option value="' + city + '">' + city + "</option>"
+                    );
+                  });
+                } else {
+                  $("#city").append(
+                    "<option disabled>No cities found</option>"
+                  );
+                }
+              },
+              error: function () {
+                $("#city").html(
+                  "<option disabled>Error fetching cities</option>"
+                );
+              },
             });
-            
-            suggestionsHtml += '</div>';
-            
-            $('#locality').parent().css('position', 'relative');
-            $('#locality').after(suggestionsHtml);
           }
-        })
-        .catch(error => {
-          console.error('Locality search error:', error);
-          $('#localityLoading').remove();
-        });
-    }, 500);
-  });
-  
-  // 🏘️ Handle locality suggestion click
-  $(document).on('click', '.locality-suggestion', function(){
-    const index = $(this).data('index');
-    const selected = localitySuggestions[index];
-    
-    if (selected) {
-      // Update locality input
-      $('#locality').val(selected.name);
-      
-      // Update map location
-      if (typeof window.updateMapLocation === 'function') {
-        const lat = parseFloat(selected.lat);
-        const lng = parseFloat(selected.lon);
-        
-        if (window.markerInstance && window.mapInstance) {
-          window.markerInstance.setLatLng([lat, lng]);
-          window.mapInstance.setView([lat, lng], 15);
-          $('#latitude').val(lat.toFixed(6));
-          $('#longitude').val(lng.toFixed(6));
-          $('#selectedAddress').val(selected.display_name);
+        },
+      });
+    });
+
+    // 🏙️ CITY CHANGE
+    $("#city").on("change", function () {
+      let cityName = $(this).val();
+      let countryName = $("#country option:selected").text().trim();
+
+      if (cityName && cityName !== "Select City" && cityName !== "Loading...") {
+        if (typeof window.updateMapLocation === "function") {
+          // Search with "City, Country" format for better accuracy
+          window.updateMapLocation(cityName + ", " + countryName, 12);
+        }
+
+        // 🏘️ Enable locality autocomplete for selected city
+        window.selectedCity = cityName;
+        window.selectedCountry = countryName;
+      }
+    });
+
+    // 🌍 When "Country" changes → update Currency (existing code)
+    $("#country").on("change", function () {
+      const countryId = $(this).val();
+      $.get(`/dashboard/ajax/country-info/${countryId}/`, function (data) {
+        $("#currency").val(data.currency || "");
+      });
+    });
+
+    let localityTimeout;
+    let localitySuggestions = [];
+
+    $("#locality").on("input", function () {
+      const localityInput = $(this).val().trim();
+
+      clearTimeout(localityTimeout);
+      $("#localitySuggestions").remove();
+
+      if (localityInput.length < 3) return;
+
+      if (!$("#localityLoading").length) {
+        $(this).after(
+          '<div id="localityLoading" style="position:absolute; right:10px; top:50%; transform:translateY(-50%); pointer-events:none;"><span style="display:inline-block;width:16px;height:16px;border:2px solid #f3f3f3;border-top:2px solid #3498db;border-radius:50%;animation:spin 1s linear infinite;"></span></div>'
+        );
+      }
+
+      localityTimeout = setTimeout(function () {
+        const city = window.selectedCity || "";
+        const country = window.selectedCountry || "";
+        const searchQuery = `${localityInput}, ${city}, ${country}`;
+
+        fetch(
+          `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(
+            searchQuery
+          )}&limit=5`
+        )
+          .then((response) => response.json())
+          .then((data) => {
+            $("#localityLoading").remove();
+
+            if (data && data.length > 0) {
+              localitySuggestions = data;
+
+              let suggestionsHtml =
+                '<div id="localitySuggestions" style="position:absolute;top:100%;left:0;right:0;border:1px solid #ddd;background:white;z-index:1000;max-height:300px;overflow-y:auto;border-radius:4px;box-shadow:0 2px 8px rgba(0,0,0,0.1);">';
+
+              data.forEach((item, index) => {
+                const mainName =
+                  item.display_name.split(",")[0] || item.display_name;
+                const displayName = item.display_name;
+
+                suggestionsHtml += `
+              <button type="button" class="locality-suggestion" data-index="${index}"
+                style="display:block;width:100%;text-align:left;padding:10px 12px;border:none;background:white;cursor:pointer;border-bottom:1px solid #eee;font-family:inherit;">
+                <strong>${mainName}</strong>
+                <small style="color:#666;font-size:0.85em;">${displayName}</small>
+              </button>
+            `;
+              });
+
+              suggestionsHtml += "</div>";
+
+              $("#locality").parent().css("position", "relative");
+              $("#locality").after(suggestionsHtml);
+            }
+          })
+          .catch((err) => {
+            console.error("Locality search error:", err);
+            $("#localityLoading").remove();
+          });
+      }, 500);
+    });
+
+    // 🏘️ Handle locality suggestion click
+    $(document).on("click", ".locality-suggestion", function () {
+      const index = $(this).data("index");
+      const selected = localitySuggestions[index];
+
+      if (selected) {
+        // Update locality input
+        $("#locality").val(selected.name);
+
+        // Update map location
+        if (typeof window.updateMapLocation === "function") {
+          const lat = parseFloat(selected.lat);
+          const lng = parseFloat(selected.lon);
+
+          if (window.markerInstance && window.mapInstance) {
+            window.markerInstance.setLatLng([lat, lng]);
+            window.mapInstance.setView([lat, lng], 15);
+            $("#latitude").val(lat.toFixed(6));
+            $("#longitude").val(lng.toFixed(6));
+            $("#selectedAddress").val(selected.display_name);
+          }
         }
       }
-    }
-    
-    // Remove suggestions
-    $('#localitySuggestions').remove();
-  });
-  
-  // Close suggestions when clicking outside
-  $(document).on('click', function(e) {
-    if (!$(e.target).closest('#locality').length) {
-      $('#localitySuggestions').remove();
-    }
-  });
 
-});
+      // Remove suggestions
+      $("#localitySuggestions").remove();
+    });
+
+    // Close suggestions when clicking outside
+    $(document).on("click", function (e) {
+      if (!$(e.target).closest("#locality").length) {
+        $("#localitySuggestions").remove();
+      }
+    });
+  });
 </script>
 <script>
   $(document).ready(function () {

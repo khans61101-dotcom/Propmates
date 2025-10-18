@@ -87,7 +87,7 @@
                     <input type="text" class="form-control" name="sub_locality" value="{{ row.sub_locality|default:'' }}">
                   </div>
                   <!-- Map Container -->
-                  <div class="col-md-12 mb-3">
+                  <div class="col-md-12 mb-3 mt-3">
                     <div
                       id="map"
                       style="
@@ -1070,12 +1070,10 @@ $(document).ready(function(){
 
 });
 </script>
-<!-- Leaflet JS -->
+<!-- Map Initialization Script - FIXED VERSION -->
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
-<!-- Map Initialization Script -->
 <script>
-// 🗺️ MAP SETUP - Initialize map first
 let mapInstance;
 let markerInstance;
 let mapInitialized = false;
@@ -1083,12 +1081,32 @@ let mapInitialized = false;
 function initializeMap() {
   if (mapInitialized) return;
   
+  const mapContainer = document.getElementById('map');
+  if (!mapContainer) {
+    console.error('Map container not found');
+    return;
+  }
+
+  // Get existing coordinates from inputs
+  const latInput = document.getElementById('latitude');
+  const lngInput = document.getElementById('longitude');
+  const existingLat = latInput ? parseFloat(latInput.value) : NaN;
+  const existingLng = lngInput ? parseFloat(lngInput.value) : NaN;
+  
   // Default location (Indore, India)
   let defaultLat = 22.7196;
   let defaultLng = 75.8577;
+  let initialZoom = 13;
+  
+  // Use existing coordinates if available and valid
+  if (!isNaN(existingLat) && !isNaN(existingLng) && existingLat !== 0 && existingLng !== 0) {
+    defaultLat = existingLat;
+    defaultLng = existingLng;
+    initialZoom = 15;
+  }
 
   // Create map
-  mapInstance = L.map('map').setView([defaultLat, defaultLng], 13);
+  mapInstance = L.map('map').setView([defaultLat, defaultLng], initialZoom);
 
   // Add OpenStreetMap tile layer
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -1115,9 +1133,6 @@ function initializeMap() {
 
   markerInstance.bindPopup("<b>Selected Location</b><br>Drag to change!").openPopup();
 
-  // Get input references
-  const latInput = document.getElementById('latitude');
-  const lngInput = document.getElementById('longitude');
   const addressInput = document.getElementById('selectedAddress');
 
   // Function to get address from coordinates
@@ -1138,119 +1153,88 @@ function initializeMap() {
   async function updateLocation(lat, lng, shouldGetAddress = true, zoomLevel = 15) {
     markerInstance.setLatLng([lat, lng]);
     mapInstance.setView([lat, lng], zoomLevel);
-    latInput.value = lat.toFixed(6);
-    lngInput.value = lng.toFixed(6);
+    if (latInput) latInput.value = lat.toFixed(6);
+    if (lngInput) lngInput.value = lng.toFixed(6);
     
-    if (shouldGetAddress) {
+    if (shouldGetAddress && addressInput) {
       addressInput.value = 'Fetching address...';
       const address = await getAddressFromCoords(lat, lng);
       addressInput.value = address;
     }
   }
 
-  // 🔍 SEARCH BUTTON
-  document.getElementById('searchBtn').addEventListener('click', async function() {
-    const query = document.getElementById('searchLocation').value.trim();
-    if (!query) {
-      alert('Please enter a location to search');
-      return;
-    }
-
-    this.innerHTML = '<i class="ri-loader-4-line"></i> Searching...';
-    this.disabled = true;
-
-    try {
-      const response = await fetch(
-        `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&limit=1`
-      );
-      const data = await response.json();
+  // Set LAT/LNG BUTTON
+  const setLatLngBtn = document.getElementById('setLatLng');
+  if (setLatLngBtn) {
+    setLatLngBtn.addEventListener('click', async function() {
+      const lat = latInput ? parseFloat(latInput.value) : NaN;
+      const lng = lngInput ? parseFloat(lngInput.value) : NaN;
       
-      if (data && data.length > 0) {
-        const lat = parseFloat(data[0].lat);
-        const lng = parseFloat(data[0].lon);
-        await updateLocation(lat, lng);
-        addressInput.value = data[0].display_name;
-      } else {
-        alert('Location not found. Please try another search.');
+      if (isNaN(lat) || isNaN(lng)) {
+        alert('Please enter valid latitude and longitude');
+        return;
       }
-    } catch (error) {
-      console.error('Search error:', error);
-      alert('Error searching location');
-    } finally {
-      this.innerHTML = '<i class="ri-search-line"></i> Search';
-      this.disabled = false;
-    }
-  });
-
-  // Enter key for search
-  document.getElementById('searchLocation').addEventListener('keypress', function(e) {
-    if (e.key === 'Enter') {
-      e.preventDefault();
-      document.getElementById('searchBtn').click();
-    }
-  });
-
-  // 📍 SET LAT/LNG BUTTON
-  document.getElementById('setLatLng').addEventListener('click', async function() {
-    const lat = parseFloat(latInput.value);
-    const lng = parseFloat(lngInput.value);
-    
-    if (isNaN(lat) || isNaN(lng)) {
-      alert('Please enter valid latitude and longitude');
-      return;
-    }
-    
-    if (lat < -90 || lat > 90 || lng < -180 || lng > 180) {
-      alert('Invalid coordinates.\nLat: -90 to 90, Lng: -180 to 180');
-      return;
-    }
-    
-    await updateLocation(lat, lng);
-  });
-
-  // 🌍 GET CURRENT LOCATION BUTTON
-  document.getElementById('getCurrentLocation').addEventListener('click', function() {
-    if (navigator.geolocation) {
-      this.innerHTML = '<i class="ri-loader-4-line"></i> Getting...';
-      this.disabled = true;
       
-      const btn = this;
-      navigator.geolocation.getCurrentPosition(
-        async function(position) {
-          const lat = position.coords.latitude;
-          const lng = position.coords.longitude;
-          await updateLocation(lat, lng);
-          btn.innerHTML = '<i class="ri-navigation-line"></i> Current';
-          btn.disabled = false;
-        },
-        function(error) {
-          alert('Unable to get location. Please enable location permission.');
-          btn.innerHTML = '<i class="ri-navigation-line"></i> Current';
-          btn.disabled = false;
-        }
-      );
-    } else {
-      alert('Geolocation is not supported by your browser');
-    }
-  });
+      if (lat < -90 || lat > 90 || lng < -180 || lng > 180) {
+        alert('Invalid coordinates.\nLat: -90 to 90, Lng: -180 to 180');
+        return;
+      }
+      
+      await updateLocation(lat, lng);
+    });
+  }
 
-  // 🖱️ MARKER DRAG
+  // GET CURRENT LOCATION BUTTON
+  const getCurrentBtn = document.getElementById('getCurrentLocation');
+  if (getCurrentBtn) {
+    getCurrentBtn.addEventListener('click', function() {
+      if (navigator.geolocation) {
+        this.innerHTML = '<i class="ri-loader-4-line"></i> Getting...';
+        this.disabled = true;
+        
+        const btn = this;
+        navigator.geolocation.getCurrentPosition(
+          async function(position) {
+            const lat = position.coords.latitude;
+            const lng = position.coords.longitude;
+            await updateLocation(lat, lng);
+            btn.innerHTML = '<i class="ri-navigation-line"></i> Current';
+            btn.disabled = false;
+          },
+          function(error) {
+            alert('Unable to get location. Please enable location permission.');
+            btn.innerHTML = '<i class="ri-navigation-line"></i> Current';
+            btn.disabled = false;
+          }
+        );
+      } else {
+        alert('Geolocation is not supported by your browser');
+      }
+    });
+  }
+
+  // MARKER DRAG
   markerInstance.on('dragend', async function(e) {
     const position = markerInstance.getLatLng();
     await updateLocation(position.lat, position.lng);
   });
 
-  // 🗺️ MAP CLICK
+  // MAP CLICK
   mapInstance.on('click', async function(e) {
     await updateLocation(e.latlng.lat, e.latlng.lng);
   });
 
-  // Initialize address
-  getAddressFromCoords(defaultLat, defaultLng).then(address => {
-    addressInput.value = address;
-  });
+  // Initialize address from existing or default coordinates
+  const initLat = !isNaN(existingLat) && !isNaN(existingLng) ? existingLat : defaultLat;
+  const initLng = !isNaN(existingLat) && !isNaN(existingLng) ? existingLng : defaultLng;
+  
+  if (addressInput && !addressInput.value) {
+    getAddressFromCoords(initLat, initLng).then(address => {
+      addressInput.value = address;
+    });
+  }
 
-  // 🌍 GLOBAL FUNCTION for Country/City Updates
+  // GLOBAL FUNCTION for Country/City Updates
   window.updateMapLocation = async function(locationName, zoomLevel = 12) {
     try {
       const response = await fetch(
@@ -1262,14 +1246,14 @@ function initializeMap() {
         const lat = parseFloat(data[0].lat);
         const lng = parseFloat(data[0].lon);
         await updateLocation(lat, lng, true, zoomLevel);
-        addressInput.value = data[0].display_name;
+        if (addressInput) addressInput.value = data[0].display_name;
       }
     } catch (error) {
       console.error('Map update error:', error);
     }
   };
   
-  // 🌍 Make marker and map accessible globally for locality updates
+  // Make marker and map accessible globally
   window.markerInstance = markerInstance;
   window.mapInstance = mapInstance;
 
@@ -1278,27 +1262,10 @@ function initializeMap() {
 
 // Initialize map when document is ready
 document.addEventListener("DOMContentLoaded", function() {
-  // Small delay to ensure map container is visible
   setTimeout(function() {
     initializeMap();
     
-    // 🔄 EDIT MODE: Load existing location if latitude/longitude exist
-    const existingLat = document.getElementById('latitude').value;
-    const existingLng = document.getElementById('longitude').value;
-    
-    if (existingLat && existingLng && !isNaN(existingLat) && !isNaN(existingLng)) {
-      const lat = parseFloat(existingLat);
-      const lng = parseFloat(existingLng);
-      
-      // Update map to existing location
-      if (window.markerInstance && window.mapInstance) {
-        window.markerInstance.setLatLng([lat, lng]);
-        window.mapInstance.setView([lat, lng], 15);
-        window.markerInstance.bindPopup("<b>Property Location</b><br>Drag to update!").openPopup();
-      }
-    }
-    
-    // 🔄 EDIT MODE: Set selected city and country for locality autocomplete
+    // Store selected city and country for locality autocomplete
     const citySelect = document.getElementById('city');
     const countrySelect = document.getElementById('country');
     
@@ -1311,7 +1278,7 @@ document.addEventListener("DOMContentLoaded", function() {
       window.selectedCountry = selectedOption.getAttribute('data-name') || selectedOption.text;
     }
     
-  }, 100);
+  }, 200);
 });
 </script>
 
@@ -1319,12 +1286,11 @@ document.addEventListener("DOMContentLoaded", function() {
 <script>
 $(document).ready(function(){
 
-  // 🌍 COUNTRY CHANGE
+  // COUNTRY CHANGE
   $('#country').on('change', function(){
     let countryId = $(this).val();
     let countryName = $(this).find('option:selected').attr('data-name') || $(this).find('option:selected').text();
     
-    // Store for locality autocomplete
     window.selectedCountry = countryName;
     
     $('#city').html('<option>Loading...</option>');
@@ -1337,7 +1303,10 @@ $(document).ready(function(){
           countryName = res.name;
           window.selectedCountry = countryName;
 
-          // 🗺️ Update map to country location with country-level zoom
+          // Update currency
+          $('#currency').val(res.currency || '');
+
+          // Update map to country location
           if (typeof window.updateMapLocation === 'function') {
             window.updateMapLocation(countryName, 5);
           }
@@ -1368,60 +1337,43 @@ $(document).ready(function(){
     });
   });
 
-  // 🏙️ CITY CHANGE
+  // CITY CHANGE
   $('#city').on('change', function(){
     let cityName = $(this).val();
     let countryName = $('#country option:selected').attr('data-name') || $('#country option:selected').text().trim();
     
-    // Store for locality autocomplete
     window.selectedCity = cityName;
     window.selectedCountry = countryName;
     
     if (cityName && cityName !== 'Select City' && cityName !== 'Loading...') {
       if (typeof window.updateMapLocation === 'function') {
-        // Search with "City, Country" format for better accuracy
         window.updateMapLocation(cityName + ', ' + countryName, 12);
       }
     }
   });
 
-  // 🌍 When "Country" changes → update Currency (existing code)
-  $('#country').on('change', function() {
-    const countryId = $(this).val();
-    $.get(`/dashboard/ajax/country-info/${countryId}/`, function(data) {
-      $('#currency').val(data.currency || '');
-    });
-  });
-
-  // 🏘️ LOCALITY INPUT - Autocomplete with Nominatim
+  // LOCALITY INPUT - Autocomplete
   let localityTimeout;
   let localitySuggestions = [];
   
-  // Only wrap if not already wrapped
   if (!$('#locality').parent().hasClass('locality-autocomplete-wrapper')) {
-    $('#locality').wrap('<div class="locality-autocomplete-wrapper"></div>');
+    $('#locality').wrap('<div class="locality-autocomplete-wrapper" style="position: relative;"></div>');
   }
   
-  // Disable browser's default autocomplete
   $('#locality').attr('autocomplete', 'off');
   
   $('#locality').on('input', function(){
     const localityInput = $(this).val().trim();
     
-    // Clear previous timeout
     clearTimeout(localityTimeout);
-    
-    // Remove existing suggestions and loading
     $('#localitySuggestions').remove();
     $('#localityLoading').remove();
     
     if (localityInput.length < 3) return;
     
-    // Show loading indicator with spinner
-    const loadingHtml = '<div id="localityLoading" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); pointer-events: none;"><span class="loading-spinner"></span></div>';
+    const loadingHtml = '<div id="localityLoading" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); pointer-events: none;"><span style="display: inline-block; width: 16px; height: 16px; border: 2px solid #f3f3f3; border-top: 2px solid #3498db; border-radius: 50%; animation: spin 1s linear infinite;"></span></div>';
     $(this).parent('.locality-autocomplete-wrapper').append(loadingHtml);
     
-    // Debounce API call
     localityTimeout = setTimeout(function(){
       const city = window.selectedCity || '';
       const country = window.selectedCountry || '';
@@ -1435,30 +1387,24 @@ $(document).ready(function(){
         searchQuery = localityInput;
       }
       
-      console.log('Searching locality:', searchQuery);
-      
       fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(searchQuery)}&limit=5&addressdetails=1`)
         .then(response => response.json())
         .then(data => {
           $('#localityLoading').remove();
           
-          console.log('Locality results:', data);
-          
           if (data && data.length > 0) {
             localitySuggestions = data;
             
-            // Create suggestions dropdown
-            let suggestionsHtml = '<div id="localitySuggestions">';
+            let suggestionsHtml = '<div id="localitySuggestions" style="position: absolute; top: 100%; left: 0; right: 0; border: 1px solid #ddd; background: white; z-index: 1000; max-height: 300px; overflow-y: auto; border-radius: 4px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">';
             
             data.forEach((item, index) => {
-              // Show shorter, cleaner name
               const mainName = item.name || item.display_name.split(',')[0];
               const displayName = item.display_name.split(',').slice(0, 4).join(', ');
               
               suggestionsHtml += `
-                <button type="button" class="locality-suggestion" data-index="${index}">
-                  <strong>${mainName}</strong>
-                  <small>${displayName}</small>
+                <button type="button" class="locality-suggestion" data-index="${index}" style="display: block; width: 100%; text-align: left; padding: 10px 12px; border: none; background: white; cursor: pointer; border-bottom: 1px solid #eee; font-family: inherit;">
+                  <strong style="display: block; margin-bottom: 2px;">${mainName}</strong>
+                  <small style="display: block; color: #666; font-size: 0.85em;">${displayName}</small>
                 </button>
               `;
             });
@@ -1466,11 +1412,6 @@ $(document).ready(function(){
             suggestionsHtml += '</div>';
             
             $('#locality').parent('.locality-autocomplete-wrapper').append(suggestionsHtml);
-          } else {
-            $('#locality').parent('.locality-autocomplete-wrapper').append(
-              '<div id="localitySuggestions"><div class="locality-suggestion" style="color: #999; cursor: default; text-align: center;">No suggestions found. Try typing more...</div></div>'
-            );
-            setTimeout(() => $('#localitySuggestions').remove(), 3000);
           }
         })
         .catch(error => {
@@ -1480,7 +1421,7 @@ $(document).ready(function(){
     }, 600);
   });
   
-  // 🏘️ Handle locality suggestion click
+  // Handle locality suggestion click
   $(document).on('click', '.locality-suggestion', function(e){
     e.preventDefault();
     e.stopPropagation();
@@ -1490,13 +1431,9 @@ $(document).ready(function(){
     if (index !== undefined && localitySuggestions[index]) {
       const selected = localitySuggestions[index];
       
-      console.log('Selected locality:', selected);
-      
-      // Update locality input with clean name
       const cleanName = selected.name || selected.display_name.split(',')[0].trim();
       $('#locality').val(cleanName);
       
-      // Update map location
       const lat = parseFloat(selected.lat);
       const lng = parseFloat(selected.lon);
       
@@ -1507,25 +1444,20 @@ $(document).ready(function(){
         $('#longitude').val(lng.toFixed(6));
         $('#selectedAddress').val(selected.display_name);
         
-        // Update popup
         window.markerInstance.bindPopup(`<b>${cleanName}</b><br><small>${selected.display_name}</small>`).openPopup();
       }
     }
     
-    // Remove suggestions
     $('#localitySuggestions').remove();
   });
   
-  // Prevent form submission on Enter when suggestions are open
   $('#locality').on('keydown', function(e) {
     if (e.key === 'Enter' && $('#localitySuggestions').length > 0) {
       e.preventDefault();
-      // Select first suggestion
       $('#localitySuggestions .locality-suggestion:first').click();
     }
   });
   
-  // Close suggestions when clicking outside
   $(document).on('click', function(e) {
     if (!$(e.target).closest('.locality-autocomplete-wrapper').length) {
       $('#localitySuggestions').remove();
@@ -1533,7 +1465,6 @@ $(document).ready(function(){
     }
   });
   
-  // Close suggestions on ESC key
   $(document).on('keydown', function(e) {
     if (e.key === 'Escape') {
       $('#localitySuggestions').remove();

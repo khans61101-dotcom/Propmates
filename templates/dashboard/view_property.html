@@ -38,7 +38,7 @@
                 <div class="card">
                   <!--start::card-->
                  
-                  <div class="card-body">
+                  <div class="card-body table-responsive">
                    
                     <!-- start:: Buttons Datatables -->
                     <table
@@ -102,7 +102,7 @@
 </td> {% endcomment %}
 
     <!-- City -->
-    <td>{{ row.address }}</td>
+    <td>{{ row.address|linebreaksbr }}</td>
 
     <td>
       <div class="dropdown dropdown-menu-end">
