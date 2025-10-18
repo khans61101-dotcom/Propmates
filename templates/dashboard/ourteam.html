@@ -188,15 +188,13 @@ document.addEventListener('DOMContentLoaded', function() {
 
     function loadCountries() {
         fetch(`${API_BASE}/countries`, {
-            headers: {
-                'X-CSCAPI-KEY': API_KEY
-            }
+            headers: { 'X-CSCAPI-KEY': API_KEY }
         })
         .then(response => response.json())
         .then(data => {
             data.forEach(country => {
                 const option = document.createElement('option');
-                option.value = country.name;
+                option.value = country.iso2; // ✅ use ISO2 code
                 option.textContent = country.name;
                 option.setAttribute('data-name', country.name);
                 countrySelect.appendChild(option);
@@ -205,7 +203,7 @@ document.addEventListener('DOMContentLoaded', function() {
         .catch(error => console.error('Error loading countries:', error));
     }
 
-    // Country change होने पर States load करें
+    // When country changes → load states
     countrySelect.addEventListener('change', function() {
         const countryCode = this.value;
         const countryName = this.options[this.selectedIndex].getAttribute('data-name');
@@ -216,7 +214,6 @@ document.addEventListener('DOMContentLoaded', function() {
         citySelect.disabled = true;
         
         if (countryCode) {
-            // Hidden input में country name store करें (database के लिए)
             let countryInput = document.getElementById('country_name');
             if (!countryInput) {
                 countryInput = document.createElement('input');
@@ -228,9 +225,7 @@ document.addEventListener('DOMContentLoaded', function() {
             countryInput.value = countryName;
 
             fetch(`${API_BASE}/countries/${countryCode}/states`, {
-                headers: {
-                    'X-CSCAPI-KEY': API_KEY
-                }
+                headers: { 'X-CSCAPI-KEY': API_KEY }
             })
             .then(response => response.json())
             .then(data => {
@@ -238,7 +233,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     stateSelect.disabled = false;
                     data.forEach(state => {
                         const option = document.createElement('option');
-                        option.value = state.name;
+                        option.value = state.iso2; // ✅ use ISO2 code
                         option.textContent = state.name;
                         option.setAttribute('data-name', state.name);
                         stateSelect.appendChild(option);
@@ -249,7 +244,7 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
 
-    // State change होने पर Cities load करें
+    // When state changes → load cities
     stateSelect.addEventListener('change', function() {
         const stateCode = this.value;
         const stateName = this.options[this.selectedIndex].getAttribute('data-name');
@@ -259,7 +254,6 @@ document.addEventListener('DOMContentLoaded', function() {
         citySelect.disabled = true;
         
         if (stateCode && countryCode) {
-            // Hidden input में state name store करें
             let stateInput = document.getElementById('state_name');
             if (!stateInput) {
                 stateInput = document.createElement('input');
@@ -271,9 +265,7 @@ document.addEventListener('DOMContentLoaded', function() {
             stateInput.value = stateName;
 
             fetch(`${API_BASE}/countries/${countryCode}/states/${stateCode}/cities`, {
-                headers: {
-                    'X-CSCAPI-KEY': API_KEY
-                }
+                headers: { 'X-CSCAPI-KEY': API_KEY }
             })
             .then(response => response.json())
             .then(data => {
@@ -291,22 +283,15 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
 
-    // ============= Sub Admin Role Management =============
+    // Sub Admin Role Management
     const subAdminCheckbox = document.getElementById('role_subadmin');
     const roleCheckboxes = document.querySelectorAll('.role-checkbox');
 
-    // Sub Admin checkbox की initial state check करें
-    if (subAdminCheckbox.checked) {
-        disableOtherRoles();
-    }
+    if (subAdminCheckbox.checked) disableOtherRoles();
 
-    // Sub Admin checkbox पर event listener
     subAdminCheckbox.addEventListener('change', function() {
-        if (this.checked) {
-            disableOtherRoles();
-        } else {
-            enableOtherRoles();
-        }
+        if (this.checked) disableOtherRoles();
+        else enableOtherRoles();
     });
 
     function disableOtherRoles() {
@@ -325,5 +310,6 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 });
 </script>
+
 
 {% endblock content %}
