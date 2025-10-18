@@ -727,7 +727,7 @@ def delete_property_image(request, img_id):
     return redirect("edit_property", pk=property_id)
 
 def deleteProperty(request, pk):
-    property = get_object_or_404(Property, pk=pk)
+    property = get_object_or_404(UserProperty, pk=pk)
     property.delete()
     messages.success(request, f"property deleted successfully!")
     return redirect("view_property")

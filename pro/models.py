@@ -280,10 +280,7 @@ class Property(models.Model):
     "Agent", on_delete=models.SET_NULL,
     null=True, blank=True, related_name="property_agent_set"
 )
-    company = models.ForeignKey(
-    "RealEstateCompany", on_delete=models.SET_NULL,
-    null=True, blank=True, related_name="property_company_set"
-)
+    
     property_type = models.ForeignKey(
     "PropertyType", on_delete=models.CASCADE,
     null=True, blank=True, related_name="property_type_set"
@@ -496,11 +493,7 @@ class UserProperty(models.Model):
 
 
 class PaymentPlan(models.Model):
-    property = models.ForeignKey(   # <-- Add relation to Property
-        "UserProperty",
-        on_delete=models.CASCADE,
-        related_name="payment_planss"
-    )
+  
     payment_name = models.CharField(max_length=255)
     payment_amount = models.IntegerField(default=0)
 
@@ -515,8 +508,6 @@ class PaymentPlan(models.Model):
         return f"{self.payment_name} - {self.payment_amount}"
 
 class PropertyImage(models.Model):
-    property = models.ForeignKey(
-        "UserProperty", on_delete=models.CASCADE, related_name="imagess_set"
-    )
+   
     image = models.ImageField(upload_to="property_images/")
     created_at = models.DateTimeField(auto_now_add=True)
