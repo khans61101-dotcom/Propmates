@@ -494,7 +494,7 @@ def addProperty(request, pk=None):
             'lease': data.get('lease'),
             'available': data.get('available_from'),
             'rent_type': data.get('rent_type'),
-             'rent_price': data.get('rent_price'),
+            'rent_price': data.get('rent_price'),
             'maintenance_price': data.get('maintenance_price'),
             'possession': data.get('possession'),
             'possession_date': data.get('possession_date'),

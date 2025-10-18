@@ -138,7 +138,7 @@ class RealEstateCompany(models.Model):
     email = models.EmailField(unique=True)
     image = models.ImageField(upload_to="company/", null=True, blank=True)
     phone = models.CharField(max_length=15, blank=True, null=True)
-    registration_number = models.CharField(max_length=100, unique=True)
+    registration_number = models.CharField(max_length=100, default=0)
     address = models.TextField(blank=True, null=True)
     experience_years = models.PositiveIntegerField(default=0, help_text="No. of years of experience")
     about = models.TextField(blank=True, null=True)
