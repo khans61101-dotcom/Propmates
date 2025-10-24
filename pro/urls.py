@@ -1,5 +1,5 @@
 from django.urls import path
-from .views import EmailCheckView, RegisterView, LoginView, PropertyStepView, PropertyFullDetailView, AllPropertiesView, PropertyByCountryView, PropertyByTypeView, CountryListView, SliderListView, AgentListView, CompanyListView, PropertyByAgentView, PropertyByCompanyView, BlogListView, TestimonialListView, CompanyById, PropertyTypeById, CountryById, AmenityById, PropertyAmenityList,PropertyByCommercialView,OTPVerifyView,LoginOTPVerifyView,PropertyCreateView,PropertyUpdateView,PropertyListView,PropertyDeleteView,UserProfileView
+from .views import EmailCheckView, RegisterView, LoginView, PropertyStepView, PropertyFullDetailView, AllPropertiesView, PropertyByCountryView, PropertyByTypeView, CountryListView, SliderListView, AgentListView, CompanyListView, PropertyByAgentView, PropertyByCompanyView, BlogListView, TestimonialListView, CompanyById, PropertyTypeById, CountryById, AmenityById, PropertyAmenityList,PropertyByCommercialView,OTPVerifyView,LoginOTPVerifyView,PropertyCreateView,PropertyUpdateView,PropertyListView,PropertyDeleteView,UserProfileView,PropertyByPropertyTypeView,PropertyTypeByLookingTo
 from rest_framework_simplejwt.views import TokenRefreshView
 
 
@@ -27,12 +27,15 @@ urlpatterns = [
     path('properties/commercial/', PropertyByCommercialView.as_view(), name='properties-by-commercial'),
     path('properties/country/<int:country_id>/', PropertyByCountryView.as_view(), name='properties-by-country'),
     path('properties/type/<int:looking_to>/', PropertyByTypeView.as_view(), name='properties-by-type'),
+    path('properties/propertytype/<int:property_type_id>/', PropertyByPropertyTypeView.as_view(), name='properties-by-type'),
+
 
     path('properties/agent/<int:agent_id>/', PropertyByAgentView.as_view(), name='properties-by-agent'),
     path('properties/company/<int:company_id>/', PropertyByCompanyView.as_view(), name='properties-by-company'),
     path('countries/', CountryListView.as_view(), name='all-countries'),
     path('company/<int:company_id>/', CompanyById.as_view(), name='company-by-id'),
     path('propertytype/<int:property_type_id>/', PropertyTypeById.as_view(), name='property-type-by-id'),
+    path('propertytype/looking_to/<int:looking_to>/', PropertyTypeByLookingTo.as_view(), name='property-type-by-looking-to'),
     path('country/<int:country_id>/', CountryById.as_view(), name='country-by-id'),
     path('amenity/<int:amenity_id>/', AmenityById.as_view(), name='amenity-by-id'),
     path('propertyamenity/<int:property_id>/', PropertyAmenityList.as_view(), name='property-amenity-by-id'),

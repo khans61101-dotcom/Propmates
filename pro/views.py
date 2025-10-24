@@ -294,6 +294,17 @@ class PropertyByTypeView(APIView):
         )
         serializer = PropertySerializer(properties, many=True)
         return Response(serializer.data, status=status.HTTP_200_OK)
+   
+class PropertyByPropertyTypeView(APIView):
+    def get(self, request, property_type_id):
+        properties = UserProperty.objects.filter(
+            property_type_id=property_type_id,
+            status=1
+        ).filter(
+            Q(expire_at__isnull=True) | Q(expire_at__gte=timezone.now())
+        )
+        serializer = PropertySerializer(properties, many=True)
+        return Response(serializer.data, status=status.HTTP_200_OK)
 
 class PropertyByCommercialView(APIView):
     def get(self, request):
@@ -361,11 +372,15 @@ class CompanyById(APIView):
         return Response(serializer.data, status=status.HTTP_200_OK)
     
 class PropertyTypeById(APIView):
-    def get(self, request, type_id):
-        property_type = PropertyType.objects.filter(id=type_id)
+    def get(self, request, property_type_id):
+        property_type = PropertyType.objects.filter(id=property_type_id)
         serializer = PropertyTypeSerializer(property_type, many=True)
         return Response(serializer.data, status=status.HTTP_200_OK)
-    
+class PropertyTypeByLookingTo(APIView):
+    def get(self, request, looking_to):
+        property_type = PropertyType.objects.filter(looking_to=looking_to)
+        serializer = PropertyTypeSerializer(property_type, many=True)
+        return Response(serializer.data, status=status.HTTP_200_OK)
 class CountryById(APIView):
     def get(self, request, country_id):
         country = Country.objects.filter(id=country_id)
