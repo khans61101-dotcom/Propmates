@@ -295,36 +295,46 @@
 <div class="mb-4">
   <h6 class="fw-semibold mb-3 bg-light p-2 rounded">Step 4: Media</h6>
   <div class="row">
-   {% if property_images %}
-  <div class="col-md-12 mb-3">
-    <label class="form-label">Existing Images</label>
-    <div class="d-flex flex-wrap gap-2">
-      {% for img in property_images %}
-        <div class="position-relative">
-          <img src="{{ img.image.url }}" alt="Image" class="img-thumbnail" style="height:100px;">
-          <a href="{% url 'delete_property_image' img.id %}" class="position-absolute top-0 end-0 btn btn-sm btn-danger">✕</a>
-        </div>
-      {% endfor %}
-    </div>
-  </div>
-{% endif %}
 
+  <!-- First Image -->
     <div class="col-md-4">
       <div class="mb-3">
-        <label for="images" class="form-label">Upload New Images</label>
-        <input type="file" class="form-control" id="images" name="images" accept="image/*" multiple>
+        <label for="image1" class="form-label">Upload First Image</label>
+        <input 
+          type="file" 
+          class="form-control" 
+          id="image1" 
+          name="image1" 
+          accept="image/*"
+        >
+        {% if row.image1 %}
+          <div class="mt-2">
+            <p class="mb-1 text-muted small">Current Image:</p>
+            <img src="{{ row.image1.url }}" alt="First Image" width="120" class="rounded shadow-sm">
+            <p class="text-muted small mt-1">Upload new to replace</p>
+          </div>
+        {% endif %}
       </div>
     </div>
+
+    <!-- Second Image -->
     <div class="col-md-4">
       <div class="mb-3">
         <label for="image2" class="form-label">Second Image</label>
-        <input type="file" class="form-control" id="image2" name="image2" accept="image/*">
-         {% if row.image2 %}
-      <div class="mt-2">
-        <p class="mb-1">Current Image:</p>
-        <img src="{{ row.image2.url }}" alt="Profile Image" width="120" class="rounded shadow-sm">
-      </div>
-    {% endif %}
+        <input 
+          type="file" 
+          class="form-control" 
+          id="image2" 
+          name="image2" 
+          accept="image/*"
+        >
+        {% if row.image2 %}
+          <div class="mt-2">
+            <p class="mb-1 text-muted small">Current Image:</p>
+            <img src="{{ row.image2.url }}" alt="Second Image" width="120" class="rounded shadow-sm">
+            <p class="text-muted small mt-1">Upload new to replace</p>
+          </div>
+        {% endif %}
       </div>
     </div>
     <div class="col-md-4">

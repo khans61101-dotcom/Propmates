@@ -473,6 +473,8 @@ class UserProperty(models.Model):
     price_negotiable = models.BooleanField(default=True, null=True)
     description = models.TextField(blank=True, null=True)
     brochure = models.FileField(upload_to="pdfs/", blank=True, null=True)
+    image1 = models.FileField(upload_to="property_images/", blank=True, null=True)
+
     image2 = models.FileField(upload_to="property_images/", blank=True, null=True)
     image3 = models.FileField(upload_to="property_images/", blank=True, null=True)
 

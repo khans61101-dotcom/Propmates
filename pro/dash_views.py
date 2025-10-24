@@ -545,7 +545,8 @@ def addProperty(request, pk=None):
         # Handle Brochure
         if 'brochure' in files:
             property_obj.brochure = files['brochure']
-
+        if 'image1' in files:
+            property_obj.image1 = files['image1']
         if 'image2' in files:
             property_obj.image2 = files['image2']
 
@@ -666,7 +667,7 @@ def editProperty(request, pk):
             setattr(property_obj, key, value)
 
         # ✅ Handle single file fields
-        for img_field in ['image2', 'image3', 'video', 'brochure']:
+        for img_field in ['image1', 'image2', 'image3', 'video', 'brochure']:
             if img_field in files:
                 setattr(property_obj, img_field, files[img_field])
 
@@ -712,6 +713,7 @@ def editProperty(request, pk):
     }
 
     return render(request, "dashboard/edit_property.html", context)
+
 
 def viewProperty(request):
     property_list = UserProperty.objects.select_related('property_type', 'country') \
