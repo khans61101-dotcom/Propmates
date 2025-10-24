@@ -82,11 +82,12 @@ ALLOWED_HOSTS = ['*']
 
 CSRF_TRUSTED_ORIGINS = [
    'http://72.60.219.2',
-   'http://localhost:5173',
+   'http://localhost:5173/finder',
 ]
 CORS_ALLOWED_ORIGINS = [
-    "http://localhost:5173",
+    "http://localhost:5173/finder",
     "http://72.60.219.2",
+    "https://namamisoftech.xyz/finder/",
    
 ]
 CORS_ALLOW_CREDENTIALS =True
