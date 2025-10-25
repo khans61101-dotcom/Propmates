@@ -276,22 +276,9 @@ class Property(models.Model):
     user = models.IntegerField(default=0
     )
     # Property model
-    agent = models.ForeignKey(
-    "Agent", on_delete=models.SET_NULL,
-    null=True, blank=True, related_name="property_agent_set"
-)
     
-    property_type = models.ForeignKey(
-    "PropertyType", on_delete=models.CASCADE,
-    null=True, blank=True, related_name="property_type_set"
-)
-    country = models.ForeignKey(
-    "Country", on_delete=models.SET_NULL,
-    null=True, blank=True, related_name="property_country_set"
-)
-    amenities = models.ManyToManyField(
-    "Amenity", blank=True, related_name="property_amenities_set"
-)
+    
+    
 
     name = models.CharField(max_length=255, blank=True, null=True)
     looking_to = models.IntegerField(choices=LOOKING_TO_CHOICES)
