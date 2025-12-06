@@ -8,7 +8,7 @@ from django.shortcuts import redirect
 from django.utils.html import format_html
 from django.contrib.auth.admin import UserAdmin
 from django.utils.translation import gettext_lazy as _
-from .models import CustomUser, UserProperty, PropertyType, Amenity, Slider, Country, RealEstateCompany ,Agent,Blogs, Testimonial,UserPaymentPlan
+from .models import CustomUser, PropertyType, Amenity, Slider, Country, RealEstateCompany ,Agent,Blogs, Testimonial 
 
 admin.site.unregister(Group)
 admin.site.site_header = "Property Finder"
@@ -140,30 +140,30 @@ class CountryAdmin(AdminActionsMixin, ModelAdmin):
     list_display_links = ("name",)
     search_fields = ("name",)
     
-class PaymentPlanInline(admin.TabularInline):
-    model = UserPaymentPlan
-    extra = 1
-    fields = ("payment_name", "payment_amount")
-    show_change_link = True
+# class PaymentPlanInline(admin.TabularInline):
+#     model = UserPaymentPlan
+#     extra = 1
+#     fields = ("payment_name", "payment_amount")
+#     show_change_link = True  
 
 
 # Register Property with inline
-@admin.register(UserProperty)
-class PropertyAdmin(AdminActionsMixin, ModelAdmin): 
-    search_fields = ("city", "locality", "apartment_name", "user__email") 
-    list_display = ("id", "name", "looking_to", "property_type", "country", "created_at", "updated_at", "action_buttons") 
-    list_display_links = ("name",) 
-    list_filter = ("looking_to", "property_type", "city") 
-    filter_horizontal = ("amenities",) 
-    inlines = [PaymentPlanInline]  
-    fieldsets = ( 
-        ("Step 1: Basic Details", { "fields": ( "name","looking_to", "property_type","company") }), 
-        ("Step 2: Location", { "fields": ("country","city", "locality", "sub_locality", "apartment_name", "house_no") }), 
-        ("Step 3: Property Profile", { "fields": ( "bedrooms", "bathrooms", "balconies", "carpet_area", "builtup_area", "super_builtup_area", "furnishing_status", "expected_price", "all_inclusive", "price_negotiable", "description" ) }), 
-        ("Step 4: Media", { "fields": ("images","images2", "images3", "video", "brochure") }), 
-        ("Step 5: Amenities", { "fields": ("amenities", "parking_spaces", "parking_type", "facing") }), 
+# @admin.register(UserProperty)  
+# class PropertyAdmin(AdminActionsMixin, ModelAdmin): 
+#     search_fields = ("city", "locality", "apartment_name", "user__email") 
+#     list_display = ("id", "name", "looking_to", "property_type", "country", "created_at", "updated_at", "action_buttons") 
+#     list_display_links = ("name",) 
+#     list_filter = ("looking_to", "property_type", "city") 
+#     filter_horizontal = ("amenities",) 
+#     inlines = [PaymentPlanInline]  
+#     fieldsets = ( 
+#         ("Step 1: Basic Details", { "fields": ( "name","looking_to", "property_type","company") }), 
+#         ("Step 2: Location", { "fields": ("country","city", "locality", "sub_locality", "apartment_name", "house_no") }), 
+#         ("Step 3: Property Profile", { "fields": ( "bedrooms", "bathrooms", "balconies", "carpet_area", "builtup_area", "super_builtup_area", "furnishing_status", "expected_price", "all_inclusive", "price_negotiable", "description" ) }), 
+#         ("Step 4: Media", { "fields": ("images","images2", "images3", "video", "brochure") }), 
+#         ("Step 5: Amenities", { "fields": ("amenities", "parking_spaces", "parking_type", "facing") }), 
      
-    ) 
-    readonly_fields = ("created_at", "updated_at", "price_per_sqft") 
+#     ) 
+#     readonly_fields = ("created_at", "updated_at", "price_per_sqft") 
 
 

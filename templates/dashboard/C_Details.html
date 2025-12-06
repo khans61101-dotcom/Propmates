@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Commercial Property Details</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100">
+
+<header class="bg-white shadow-md p-4 sticky top-0 z-50">
+    <h1 class="text-2xl font-bold text-gray-800" id="propertyTitle">Loading...</h1>
+    <p class="text-gray-500" id="subtypeCity">Loading...</p>
+</header>
+
+<main class="max-w-6xl mx-auto p-4 space-y-6">  
+     
+    <!-- Media Gallery -->
+    <div id="gallery" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+
+    <!-- Video -->
+    <video id="videoBox" controls class="hidden w-full h-48 rounded"></video>  
+
+    <!-- Featured Image -->
+    <div id="featuredImage" class="rounded-lg overflow-hidden shadow-lg"></div>
+
+    <!-- Property Details -->
+    <div id="details" class="bg-white rounded-lg shadow-md p-6 space-y-4"></div>
+
+    <!-- Amenities -->
+    <div id="amenities" class="bg-white rounded-lg shadow-md p-6"></div>
+
+    <!-- Company Info -->
+    <div id="company" class="bg-white rounded-lg shadow-md p-6"></div>
+
+    <!-- User Info -->
+    <div id="user" class="bg-white rounded-lg shadow-md p-6"></div>
+
+</main>
+
+<script>
+const propertyID = "{{ property_id }}"; // Django variable
+const API_URL = `http://127.0.0.1:8000/api/property/detail/commercial/${propertyID}/`;
+
+async function loadProperty() {
+    try {
+        const res = await fetch(API_URL);
+        const data = await res.json();
+
+        // Header
+        document.getElementById("propertyTitle").innerText = data.title || "-";
+        document.getElementById("subtypeCity").innerText = `${data.subtype || "-"} | ${data.city || "-"}, ${data.country || "-"}`;
+
+        // Featured Image
+        const featured = document.getElementById("featuredImage");
+        featured.innerHTML = data.featured_image ? `<img src="${data.featured_image}" class="w-full h-96 object-cover rounded-lg">` : "";
+
+        // Details
+        const detailsBox = document.getElementById("details");
+        const mainFields = [
+            ["Description", data.description],
+            ["Category", data.category],
+            ["Status", data.status],
+            ["Area (sqft)", data.area_sqft],
+            ["Super Area", data.super_area],
+            ["Furnishing", data.furnishing],
+            ["Parking Spaces", data.parking_spaces],
+            ["Washrooms", data.washrooms],
+            ["Price", data.currency + " " + data.price],
+            ["Price Type", data.price_type],
+            ["Payment Frequency", data.payment_frequency],
+            ["Deposit Amount", data.deposit_amount],
+            ["Maintenance Fees", data.maintenance_fees],
+            ["Service Charge Included", data.service_charge_included ? "Yes" : "No"],
+            ["Available From", data.available_from],
+            ["Ownership Type", data.ownership_type],
+            ["Property Status", data.property_status]
+        ];
+        detailsBox.innerHTML = "<h2 class='text-xl font-semibold'>Property Details</h2>";
+        mainFields.forEach(([label,value])=>{
+            detailsBox.innerHTML += `<p class="text-gray-700"><b>${label}:</b> ${value || "-"}</p>`;
+        });
+
+        // Subtype data
+        if(data.subtype_data){
+            detailsBox.innerHTML += `<h3 class="text-lg font-semibold mt-4">Subtype Details (${data.subtype})</h3>`;
+            for(const [key,value] of Object.entries(data.subtype_data)){
+                if(key==="id" || key==="property") continue;
+                let display = (typeof value==="boolean") ? (value?"Yes":"No") : (value || "-");
+                detailsBox.innerHTML += `<p class="text-gray-700"><b>${key.replace(/_/g," ").toUpperCase()}:</b> ${display}</p>`;
+            }
+        }
+
+        // Media
+        const gallery = document.getElementById("gallery");
+        gallery.innerHTML="";
+        if(data.media && data.media.length>0){
+            data.media.forEach(m=>{
+                const images = [m.image,m.exterior_image,m.floor_plan_image,m.master_plan_image,m.location_map_image];
+                images.forEach(img=>{
+                    if(img){
+                        const el = document.createElement("img");
+                        el.src = img;
+                        el.className = "w-full h-40 object-cover rounded-lg shadow-md";
+                        gallery.appendChild(el);
+                    }
+                });
+                // Video
+                const video = m.video_file || m.video_url;
+                if(video){
+                    const videoBox = document.getElementById("videoBox");
+                    videoBox.src = video;
+                    videoBox.classList.remove("hidden");
+                }
+            });
+        }
+
+        // Amenities
+        const amenitiesDiv = document.getElementById("amenities");
+        if(data.amenities_details && data.amenities_details.length>0){
+            amenitiesDiv.innerHTML = "<h2 class='text-xl font-semibold mb-2'>Amenities</h2><ul class='grid grid-cols-2 md:grid-cols-4 gap-2'>";
+            data.amenities_details.forEach(a=>{
+                amenitiesDiv.innerHTML += `<li class='bg-gray-100 p-2 rounded'>${a.name}</li>`;
+            });
+            amenitiesDiv.innerHTML += "</ul>";
+        }
+
+        // Company
+        const compDiv = document.getElementById("company");
+        if(data.company_details){
+            compDiv.innerHTML = `<h2 class='text-xl font-semibold mb-2'>Company Info</h2>
+            <p><b>Name:</b> ${data.company_details.name || "-"}</p>
+            <p><b>Email:</b> ${data.company_details.email || "-"}</p>
+            <p><b>Phone:</b> ${data.company_details.phone || "-"}</p>
+            <p><b>Address:</b> ${data.company_details.address || "-"}</p>
+            <img src="${data.company_details.image}" class="w-32 mt-2 rounded" alt="Company Image">`;
+        }
+
+        // User
+        const userDiv = document.getElementById("user");
+        if(data.user_details){
+            userDiv.innerHTML = `<h2 class='text-xl font-semibold mb-2'>User Info</h2>
+            <p><b>Full Name:</b> ${data.user_details.full_name || "-"}</p>
+            <p><b>Email:</b> ${data.user_details.email || "-"}</p>
+            <p><b>Phone:</b> ${data.user_details.phone || "-"}</p>`;
+        }
+
+    } catch(err){
+        console.error(err);
+        document.getElementById("details").innerHTML="<p class='text-red-500'>Failed to load property data.</p>";
+    }
+}
+
+window.onload = loadProperty;
+</script>
+
+</body>
+</html>
+  

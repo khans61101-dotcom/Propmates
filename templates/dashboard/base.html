@@ -181,7 +181,7 @@
                   </ul>
                   <ul class="list-unstyled mb-0">
                   <li>
-    <a class="dropdown-item" href="{% url 'admin_logout' %}">
+    <a class="dropdown-item" href="{% url 'logout' %}">     
         <i class="bi bi-box-arrow-right me-2"></i> Sign Out
     </a>
 </li>
@@ -194,143 +194,207 @@
       </header>
       <!-- END Header -->
 
-    <aside class="pe-app-sidebar" id="sidebar">
+     
+
+
+
+
+
+<aside class="pe-app-sidebar" id="sidebar">
+
     <!-- Sidebar Logo -->
     <div class="pe-app-sidebar-logo px-6 d-flex align-items-center position-relative">
         <a href="{% url 'dashboard_home' %}" class="d-flex align-items-start logo-main">
-            <img height="35" width="34" class="logo-dark" alt="Dark Logo" src="{% static 'assets/images/logo-md.png' %}" />
-            <img height="35" width="34" class="logo-light" alt="Light Logo" src="{% static 'assets/images/logo-md-light.png' %}" />
+            <img height="35" width="34" class="logo-dark" alt="Dark Logo" src="{% static 'assets/images/logo-md.png' %}">
+            <img height="35" width="34" class="logo-light" alt="Light Logo" src="{% static 'assets/images/logo-md-light.png' %}">
             <h3 class="text-body-emphasis fw-bolder mb-0 ms-1">Propmatez</h3>
         </a>
-        <button type="button" id="sidebarDefaultArrow" class="btn btn-sm p-0 fs-16 text-body-emphasis ms-auto float-end d-none icon-hover-btn">
-            <i class="ri-arrow-right-line fs-5"></i>
-        </button>
     </div>
 
-    <!-- Sidebar Menu -->
-    <nav class="pe-app-sidebar-menu nav nav-pills" data-simplebar id="sidebar-simplebar">
-        <div class="d-flex align-items-start flex-column w-100">
-            <ul class="pe-main-menu list-unstyled">
+    <nav class="pe-app-sidebar-menu nav nav-pills" data-simplebar>
 
-                <!-- Main Menu Title -->
-                <li class="pe-menu-title">Main</li>
+        <ul class="pe-main-menu list-unstyled mt-3">
 
-                <!-- Dashboard -->
-                <li class="pe-slide pe-has-sub {% if request.resolver_match.url_name == 'dashboard_home' %}active{% endif %}">
-                    <a href="{% url 'dashboard_home' %}" class="pe-nav-link">
-                        <i class="ri-dashboard-line pe-nav-icon"></i>
-                        <span class="pe-nav-content">Dashboard</span>
-                    </a>
-                </li>
+            <!-- MENU TITLE -->
+            <li class="pe-menu-title">Main</li>
 
-                <!-- Our Team -->
-                <li class="pe-slide pe-has-sub {% if request.resolver_match.url_name == 'view_member' %}active{% endif %}">
-                    <a href="{% url 'view_member' %}" class="pe-nav-link">
-                        <i class="ri-team-line pe-nav-icon"></i>
-                        <span class="pe-nav-content">Our Team</span>
-                    </a>
-                </li>
+            <!-- Dashboard -->
+            <li class="pe-slide {% if request.resolver_match.url_name == 'dashboard_home' %}active{% endif %}">
+                <a href="{% url 'dashboard_home' %}" class="pe-nav-link">
+                    <i class="ri-dashboard-line pe-nav-icon"></i>
+                    <span class="pe-nav-content">Dashboard</span>
+                </a>
+            </li>
 
-                <!-- User Submenu -->
-                <li class="pe-slide pe-has-sub">
-                    <a href="#collapseUserMenu" class="pe-nav-link" data-bs-toggle="collapse" aria-expanded="false" aria-controls="collapseUserMenu">
-                        <i class="ri-user-line pe-nav-icon"></i>
-                        <span class="pe-nav-content">User</span>
-                        <i class="ri-arrow-down-s-line pe-nav-arrow"></i>
-                    </a>
-                    <ul class="pe-slide-menu collapse" id="collapseUserMenu">
-                        <li class="pe-slide-item {% if request.resolver_match.url_name == 'view_user' %}active{% endif %}">
-                            <a href="{% url 'view_user' %}" class="pe-nav-link">Register User</a>
-                        </li>
-                        <li class="pe-slide-item {% if request.resolver_match.url_name == 'user_property' %}active{% endif %}">
-                            <a href="{% url 'user_property' %}" class="pe-nav-link">User Property</a>
-                        </li>
-                    </ul>
-                </li>
+            <!-- Agent Dashboard -->
+            <li class="pe-slide {% if request.resolver_match.url_name == 'dashboard_home' %}active{% endif %}">
+                <a href="{% url 'A_Desh' %}" class="pe-nav-link">   
+                    <i class="ri-dashboard-line pe-nav-icon"></i>     
+                    <span class="pe-nav-content">Agent Desh.</span>
+                </a>
+            </li>
 
-                <!-- Country -->
-                <li class="pe-slide pe-has-sub {% if request.resolver_match.url_name == 'view_country' %}active{% endif %}">
-                    <a href="{% url 'view_country' %}" class="pe-nav-link">
-                        <i class="ri-global-line pe-nav-icon"></i>
-                        <span class="pe-nav-content">Country</span>
-                    </a>
-                </li>
+            <!-- MAIN USER MENU -->
+            <li class="pe-slide pe-has-sub">
+                <a href="#mainUserMenu" class="pe-nav-link" data-bs-toggle="collapse">
+                    <i class="ri-user-line pe-nav-icon"></i>
+                    <span class="pe-nav-content">Main Users</span>
+                    <i class="ri-arrow-down-s-line pe-nav-arrow"></i>
+                </a>
 
-                <!-- Property Type -->
-                <li class="pe-slide pe-has-sub {% if request.resolver_match.url_name == 'view_propertytype' %}active{% endif %}">
-                    <a href="{% url 'view_propertytype' %}" class="pe-nav-link">
-                        <i class="ri-home-line pe-nav-icon"></i>
-                        <span class="pe-nav-content">Property Type</span>
-                    </a>
-                </li>
+                <ul class="pe-slide-menu collapse" id="mainUserMenu">
+                    <li>
+                        <a href="{% url 'add_user' %}" class="pe-nav-link">Add Main Users</a>
+                    </li>
+                    <li>
+                        <a href="{% url 'add_role' %}" class="pe-nav-link">Add Roles</a>
+                    </li>
+                    <li>
+                        <a href="{% url 'user_list' %}" class="pe-nav-link">Main Users List</a>
+                    </li>
+                </ul>
+            </li>
 
-                <!-- Amenities -->
-                <li class="pe-slide pe-has-sub {% if request.resolver_match.url_name == 'view_amenity' %}active{% endif %}">
-                    <a href="{% url 'view_amenity' %}" class="pe-nav-link">
-                        <i class="ri-building-line pe-nav-icon"></i>
-                        <span class="pe-nav-content">Amenities</span>
-                    </a>
-                </li>
+            <!-- OUR TEAM -->
+            <li class="pe-slide {% if request.resolver_match.url_name == 'view_member' %}active{% endif %}">
+                <a href="{% url 'view_member' %}" class="pe-nav-link">
+                    <i class="ri-team-line pe-nav-icon"></i>
+                    <span class="pe-nav-content">Our Team</span>
+                </a>
+            </li>
 
-                <!-- Real Estate Company -->
-                <li class="pe-slide pe-has-sub {% if request.resolver_match.url_name == 'view_company' %}active{% endif %}">
-                    <a href="{% url 'view_company' %}" class="pe-nav-link">
-                        <i class="ri-building-4-line pe-nav-icon"></i>
-                        <span class="pe-nav-content">Real Estate Company</span>
-                    </a>
-                </li>
+            <!-- USER SUBMENU -->
+            <li class="pe-slide pe-has-sub">
+                <a href="#userMenu" class="pe-nav-link" data-bs-toggle="collapse">
+                    <i class="ri-user-line pe-nav-icon"></i>
+                    <span class="pe-nav-content">User</span>
+                    <i class="ri-arrow-down-s-line pe-nav-arrow"></i>
+                </a>
 
-                <!-- Property Submenu -->
-                <li class="pe-slide pe-has-sub">
-                    <a href="#collapsePropertyMenu" class="pe-nav-link" data-bs-toggle="collapse" aria-expanded="false" aria-controls="collapsePropertyMenu">
-                        <i class="ri-home-line pe-nav-icon"></i>
-                        <span class="pe-nav-content">Property</span>
-                        <i class="ri-arrow-down-s-line pe-nav-arrow"></i>
-                    </a>
-                    <ul class="pe-slide-menu collapse" id="collapsePropertyMenu">
-                        <li class="pe-slide-item {% if request.resolver_match.url_name == 'add_property' %}active{% endif %}">
-                            <a href="{% url 'add_property' %}" class="pe-nav-link">Add Property</a>
-                        </li>
-                        <li class="pe-slide-item {% if request.resolver_match.url_name == 'view_property' %}active{% endif %}">
-                            <a href="{% url 'view_property' %}" class="pe-nav-link">Show Property</a>
-                        </li>
-                    </ul>
-                </li>
+                <ul class="pe-slide-menu collapse" id="userMenu">
+                    <li><a href="{% url 'view_user' %}" class="pe-nav-link">Register User</a></li>
+                    <li><a href="{% url 'user_property' %}" class="pe-nav-link">User Property</a></li>
+                </ul>
+            </li>
 
-                <!-- Blog -->
-                <li class="pe-slide pe-has-sub {% if request.resolver_match.url_name == 'view_blog' %}active{% endif %}">
-                    <a href="{% url 'view_blog' %}" class="pe-nav-link">
-                        <i class="ri-file-list-3-line pe-nav-icon"></i>
-                        <span class="pe-nav-content">Blog</span>
-                    </a>
-                </li>
+            <!-- COUNTRY -->
+            <li class="pe-slide">
+                <a href="{% url 'view_country' %}" class="pe-nav-link">
+                    <i class="ri-global-line pe-nav-icon"></i>
+                    <span class="pe-nav-content">Country</span>
+                </a>
+            </li>
 
-                <!-- Slider -->
-                <li class="pe-slide pe-has-sub {% if request.resolver_match.url_name == 'view_slider' %}active{% endif %}">
-                    <a href="{% url 'view_slider' %}" class="pe-nav-link">
-                        <i class="ri-image-line pe-nav-icon"></i>
-                        <span class="pe-nav-content">Slider</span>
-                    </a>
-                </li>
+            <!-- PROPERTY TYPE -->
+            <li class="pe-slide">
+                <a href="{% url 'view_propertytype' %}" class="pe-nav-link">
+                    <i class="ri-home-line pe-nav-icon"></i>
+                    <span class="pe-nav-content">Property Type</span>
+                </a>
+            </li>
 
-                <!-- Testimonial -->
-                <li class="pe-slide pe-has-sub {% if request.resolver_match.url_name == 'view_testimonial' %}active{% endif %}">
-                    <a href="{% url 'view_testimonial' %}" class="pe-nav-link">
-                        <i class="ri-feedback-line pe-nav-icon"></i>
-                        <span class="pe-nav-content">Testimonial</span>
-                    </a>
-                </li>
+            <!-- AMENITIES -->
+            <li class="pe-slide">
+                <a href="{% url 'view_amenity' %}" class="pe-nav-link">
+                    <i class="ri-building-line pe-nav-icon"></i>
+                    <span class="pe-nav-content">Amenities</span>
+                </a>
+            </li>
 
-                 <li class="pe-slide pe-has-sub {% if request.resolver_match.url_name == 'view_contact' %}active{% endif %}">
-                    <a href="{% url 'view_contact' %}" class="pe-nav-link">
-                        <i class="ri-file-list-3-line pe-nav-icon"></i>
-                        <span class="pe-nav-content">Contact Query</span>
-                    </a>
-                </li>
-            </ul>
-        </div>
+            <!-- COMPANY -->
+            <li class="pe-slide">
+                <a href="{% url 'view_company' %}" class="pe-nav-link">
+                    <i class="ri-building-4-line pe-nav-icon"></i>
+                    <span class="pe-nav-content">Real Estate Company</span>
+                </a>
+            </li>
+
+            <!-- LISTING PROPERTY -->
+            <li class="pe-slide pe-has-sub">
+                <a href="#listingMenu" class="pe-nav-link" data-bs-toggle="collapse">
+                    <i class="ri-home-line pe-nav-icon"></i>
+                    <span class="pe-nav-content">Listing Property</span>
+                    <i class="ri-arrow-down-s-line pe-nav-arrow"></i>
+                </a>
+
+                <ul class="pe-slide-menu collapse" id="listingMenu">
+                    <li><a href="{% url 'add_property_wizard' %}" class="pe-nav-link">R & C</a></li>
+                    <li><a href="{% url 'holiday_create' %}" class="pe-nav-link">Add Holiday</a></li>
+                    <li><a href="{% url 'pg_create' %}" class="pe-nav-link">Add PG</a></li>
+                    <li><a href="{% url 'agriculture_create' %}" class="pe-nav-link">Add Agriculture</a></li>
+                    <li><a href="{% url 'BSale_create' %}" class="pe-nav-link">Add Business</a></li>
+                </ul>
+            </li>
+
+            <!-- SHOW PROPERTY -->
+            <li class="pe-slide pe-has-sub">
+                <a href="#showPropertyMenu" class="pe-nav-link" data-bs-toggle="collapse">
+                    <i class="ri-home-line pe-nav-icon"></i>
+                    <span class="pe-nav-content">Show Property</span>
+                    <i class="ri-arrow-down-s-line pe-nav-arrow"></i>
+                </a>
+
+                <ul class="pe-slide-menu collapse" id="showPropertyMenu">
+                    <li><a href="{% url 'properties_list' %}" class="pe-nav-link">R & C</a></li>
+                    <li><a href="{% url 'holidays_list' %}" class="pe-nav-link">Holiday</a></li>
+                    <li><a href="{% url 'PG_list' %}" class="pe-nav-link">PG</a></li>
+                    <li><a href="{% url 'agriculturee_list' %}" class="pe-nav-link">Agriculture</a></li>
+                    <li><a href="{% url 'BSale_list' %}" class="pe-nav-link">Business</a></li>
+                </ul>
+            </li>
+
+            <!-- BLOG -->
+            <li class="pe-slide">
+                <a href="{% url 'view_blog' %}" class="pe-nav-link">
+                    <i class="ri-file-list-3-line pe-nav-icon"></i>
+                    <span class="pe-nav-content">Blog</span>
+                </a>
+            </li>
+
+            <!-- SLIDER -->
+            <li class="pe-slide">
+                <a href="{% url 'view_slider' %}" class="pe-nav-link">
+                    <i class="ri-image-line pe-nav-icon"></i>
+                    <span class="pe-nav-content">Slider</span>
+                </a>
+            </li>
+
+            <!-- TESTIMONIAL -->
+            <li class="pe-slide">
+                <a href="{% url 'view_testimonial' %}" class="pe-nav-link">
+                    <i class="ri-feedback-line pe-nav-icon"></i>
+                    <span class="pe-nav-content">Testimonial</span>
+                </a>
+            </li>
+
+            <!-- CONTACT -->
+            <li class="pe-slide">
+                <a href="{% url 'view_contact' %}" class="pe-nav-link">
+                    <i class="ri-file-list-3-line pe-nav-icon"></i>
+                    <span class="pe-nav-content">Contact Query</span>
+                </a>
+            </li>
+
+        </ul>
     </nav>
 </aside>
+   
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     
         <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
@@ -1147,7 +1211,7 @@
                     ></label>
                   </div>
                   <div class="form-check sidebar-setting card-radio">
-                    <input
+                    <input   
                       class="form-check-input"
                       type="radio"
                       name="data-theme-colors"

@@ -1,0 +1,175 @@
+<!-- Updated Agriculture Property List Template Based on New Model -->
+{% extends "dashboard/base.html" %}
+{% load static %}
+{% load custom_tags %}
+
+{% block title %} Agriculture List {% endblock %}
+
+{% block content %}
+<main class="app-wrapper">
+  <div class="container-fluid">
+
+<!-- 🔹 Top Navigation Bar -->
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 my-3 border-bottom pb-3">
+  <div><h2 class="breadcrumb-title mb-0 fs-5 fw-bold">Agriculture List</h2></div>  
+
+  <div class="flex-grow-1 d-flex justify-content-center">
+    <form method="get" class="d-flex align-items-center gap-3">
+      <input type="text" name="q" value="{{ search }}" placeholder="🔍 Search by title..." class="form-control" style="min-width:250px;height:44px;">
+      <button class="btn btn-primary px-4" style="height:44px;">Search</button>
+    </form>
+  </div>
+
+  <div>
+    <a href="{% url 'agriculture_create' %}" class="btn btn-primary text-white px-4 py-2">+ Add Agriculture-Property</a>  
+  </div>
+</div>
+
+
+{% if messages %}
+  <div class="my-3">
+    {% for message in messages %}
+      <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+        {{ message }}
+        <button class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+    {% endfor %}
+  </div>
+{% endif %}
+
+<!-- TABLE -->
+<div class="card">
+  <div class="card-body">
+    <table class="table table-nowrap table-striped table-bordered w-100">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Title</th>
+          <th>Area</th>
+         
+          <th>Water Source</th>
+          <th>Price</th>
+          <th>Location</th>
+          <th class="text-center">Status</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+
+{% for item in prop_agents_list %}
+      {% with p=item.property agents=item.agents %}
+<tr>
+  <td>{{ forloop.counter }}</td>
+
+  <!-- TITLE + DESCRIPTION -->
+  <td>
+    <strong>{{ p.total_area }} {{ p.area_unit }}</strong><br>
+    <small class="text-muted">{{ p.description|truncatewords:10 }}</small>
+  </td>
+
+  <!-- AREA -->
+  <td>{{ p.total_area }} {{ p.area_unit }}</td>
+
+    
+
+  <!-- WATER SOURCE -->
+  <td>{{ p.water_source|default:"—" }}</td>
+
+  <!-- EXPECTED PRICE -->
+  <td>
+    {% if p.expected_price %}
+      ₹ {{ p.expected_price|floatformat:0 }}
+    {% else %}
+      —
+    {% endif %}
+  </td>
+
+  <!-- LOCATION -->
+  <td>
+    <div>{{ p.city }}, {{ p.state }}</div>
+    <div class="text-muted small">{{ p.country }}</div>
+  </td>
+
+  <!-- STATUS -->
+  <td>
+    <div class="d-flex justify-content-between align-items-center">
+      <span id="status-text-{{ p.id }}" class="fw-semibold {% if p.status == 'Active' %}text-success{% elif p.status == 'Inactive' %}text-danger{% else %}text-warning{% endif %}">{{ p.status }}</span>
+
+   <select onchange="update_N_Status({{ p.id }}, this.value, 'agricultural')"    
+            class="form-select form-select-sm w-auto mt-1">
+        <option value="">--Select--</option>     
+        <option value="Active"   {% if b.status == 'Active' %}selected{% endif %}>Active</option>
+        <option value="Inactive" {% if b.status == 'Inactive' %}selected{% endif %}>Inactive</option>
+        <!-- <option value="Pending" {% if b.status == 'Pending' %}selected{% endif %}>Pending</option> -->
+    </select>
+<!--Assign Agent-->    
+    <form method="POST" action="{% url 'assign_agent_agriculture' p.id %}">    
+      {% csrf_token %}
+      <select name="agent" class="form-select form-select-sm w-auto mt-2" onchange="this.form.submit()">
+          <option value="">Select Agent</option>
+          {% for a in item.agents %}
+              <option value="{{ a.id }}" {% if p.agent and p.agent.id == a.id %}selected{% endif %}>
+                  {{ a.full_name }}
+              </option>   
+          {% endfor %}  
+      </select>
+  </form>
+ 
+    </div>
+  </td>
+
+  <!-- ACTION -->
+  <td>
+    <div class="dropdown text-center">
+      <button class="btn p-0" data-bs-toggle="dropdown"><i class="bi bi-three-dots"></i></button>
+      <ul class="dropdown-menu">    
+        <li><a href="{% url 'property_detail' 'agriculture' p.id %}" class="dropdown-item">V</a></li>        
+        <li><a href="{% url 'edit_property' p.id %}" class="dropdown-item">Edit</a></li>        
+        <li>
+          <a href="{% url 'property_delete' 'agriculture' p.id %}" class="dropdown-item text-danger" onclick="return confirm('Delete this property?')">
+            Delete
+          </a>
+        </li>
+      </ul>
+    </div>
+  </td>
+</tr>
+{% endwith %}
+{% empty %}
+<tr><td colspan="10" class="text-center py-4 text-muted">No PG properties found.</td></tr>
+{% endfor %}  
+
+      </tbody>
+    </table>
+  </div>
+</div>
+
+</div>
+</main>
+
+<script>  
+function update_N_Status(id, new_status, modelType) {
+  fetch(`/dashboard/AllupdateStatus/${id}/`, {  
+    method: "POST",   
+    headers: {
+      "Content-Type": "application/json",
+      "X-CSRFToken": "{{ csrf_token }}",
+    },
+    body: JSON.stringify({ status: new_status, model: modelType })
+  })
+  .then(res => res.json())
+  .then(data => {
+      if (data.success) {
+        const statusEl = document.getElementById(`status-text-${id}`);
+        statusEl.textContent = data.status;
+        statusEl.classList.remove("text-success","text-danger","text-warning");
+        if (data.status === "Active") statusEl.classList.add("text-success");
+        if (data.status === "Inactive") statusEl.classList.add("text-danger");
+        if (data.status === "Pending") statusEl.classList.add("text-warning");
+      }
+  })
+  .catch(err => console.error(err));  
+}
+</script>
+
+{% endblock content %}    

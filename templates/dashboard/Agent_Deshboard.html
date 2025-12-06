@@ -1,0 +1,888 @@
+{% extends "dashboard/base.html" %}
+{% load static %}
+
+{% block title %} Our Team {% endblock %}
+      
+      {% block content %}
+      <main class="app-wrapper">
+        <div class="container-fluid">
+          <div    
+            class="main-breadcrumb d-flex align-items-center my-3 position-relative"
+          >
+            <h2 class="breadcrumb-title mb-0 flex-grow-1 fs-14">Assign Properties</h2>  
+            
+          </div>
+          <div class="row">
+           
+                {% if messages %}
+                <div class="container-fluid my-3">
+                {% for message in messages %}
+                   <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                   <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                   </div>
+               {% endfor %}
+                </div>
+               {% endif %}
+              
+            
+
+               <div class="row">
+            <div class="col-xxl-12">
+              <div class="row h-100">
+                <div class="col-xl-3 col-sm-6">
+                  <div class="card card-h-100">
+                    <div
+                      class="card-body d-flex align-items-center justify-content-around"
+                    >
+                      <div
+                        class="h-48px w-50px position-relative d-flex justify-content-center align-items-center text-primary fs-4 rounded-3 shadow-lg border"
+                      >
+                        <i class="bi bi-folder2-open"></i>
+                      </div>
+                      <div>
+                        <h3>{{ total_assigned }}</h3>  
+                        <span class="fs-5">Total Properties</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-xl-3 col-sm-6">
+                  <div class="card card-h-100">
+                    <div
+                      class="card-body d-flex align-items-center justify-content-around"
+                    >
+                      <div
+                        class="h-48px w-50px position-relative d-flex justify-content-center align-items-center text-primary fs-4 rounded-3 shadow-lg border"
+                      >
+                        <i class="bi bi-bookmark"></i>
+                      </div>
+                      <div>
+                        <h3>{{ r_count }}</h3>
+                        <span class="fs-5">Total Residential</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-xl-3 col-sm-6">
+                  <div class="card card-h-100">
+                    <div
+                      class="card-body d-flex align-items-center justify-content-around"
+                    >
+                      <div
+                        class="h-48px w-48px position-relative d-flex justify-content-center align-items-center text-primary fs-4 rounded-3 shadow-lg border"
+                      >
+                        <i class="bi bi-bookmark"></i>
+                      </div>
+                      <div>
+                        <h3>{{ c_count }}</h3>
+                        <span class="fs-5">Total Commertial</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                  <div class="col-xl-3 col-sm-6">
+                  <div class="card card-h-100">
+                    <div
+                      class="card-body d-flex align-items-center justify-content-around"
+                    >
+                      <div
+                        class="h-48px w-48px position-relative d-flex justify-content-center align-items-center text-primary fs-4 rounded-3 shadow-lg border"
+                      >
+                        <i class="bi bi-bookmark"></i>
+                      </div>
+                      <div>
+                        <h3>{{ pg_count }}</h3>
+                        <span class="fs-5">Total PG</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+          </div>   
+          
+
+
+          <div class="row">
+            <div class="col-xxl-12">
+              <div class="row h-100">
+                <div class="col-xl-3 col-sm-6">
+                  <div class="card card-h-100">
+                    <div
+                      class="card-body d-flex align-items-center justify-content-around"
+                    >
+                      <div
+                        class="h-48px w-50px position-relative d-flex justify-content-center align-items-center text-primary fs-4 rounded-3 shadow-lg border"
+                      >
+                        <i class="bi bi-folder2-open"></i>
+                      </div>
+                      <div>
+                        <h3>{{ a_count }}</h3>
+                        <span class="fs-5">Total Agericulture</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-xl-3 col-sm-6">
+                  <div class="card card-h-100">
+                    <div
+                      class="card-body d-flex align-items-center justify-content-around"
+                    >
+                      <div
+                        class="h-48px w-50px position-relative d-flex justify-content-center align-items-center text-primary fs-4 rounded-3 shadow-lg border"
+                      >
+                        <i class="bi bi-bookmark"></i>
+                      </div>
+                      <div>
+                        <h3>{{ h_count }}</h3>
+                        <span class="fs-5">Total Holiday Properties</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-xl-3 col-sm-6">
+                  <div class="card card-h-100">
+                    <div
+                      class="card-body d-flex align-items-center justify-content-around"
+                    >
+                      <div
+                        class="h-48px w-48px position-relative d-flex justify-content-center align-items-center text-primary fs-4 rounded-3 shadow-lg border"
+                      >
+                        <i class="bi bi-bookmark"></i>
+                      </div>
+                      <div>
+                        <h3>{{ b_count }}</h3>
+                        <span class="fs-5">Total Business For Sale Properties</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                  
+              </div>
+            </div>
+            
+          </div>  
+
+
+
+
+           
+
+          <!-- Tabs Navigation -->
+<ul class="nav nav-tabs" id="propertyTabs" role="tablist">
+    <li class="nav-item">
+        <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#pgTab">PG</button>
+    </li>
+    <li class="nav-item">
+        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#resTab">Residential</button>
+    </li>
+    <li class="nav-item">
+        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#comTab">Commercial</button>
+    </li>
+    <li class="nav-item">
+        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#busTab">Business</button>
+    </li>
+    <li class="nav-item">
+        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#agrTab">Agriculture</button>
+    </li>
+    <li class="nav-item">
+        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#homeTab">Holiday</button>  
+    </li>  
+</ul>
+
+ 
+
+<div class="tab-content mt-8">      
+
+    <!-- -------------------------------- PG TAB ------------------------------ -->
+    <div class="tab-pane fade show active" id="pgTab">  
+        <h4 class="mb-3">PG Properties</h4>
+
+        <table class="table table-bordered table-striped">      
+            <thead>
+                <tr>
+                    <th>S No.</th>
+                    <th>User Property</th>
+                    <th>Listing & Status</th>
+                    <th>Location</th>
+                    <th>Owner</th>
+                    <th>Calling</th>
+                    <th>Visiting</th>
+                    <th>Confirmation</th>
+                    <th>Payment & SoldOut</th>
+                   
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for item in pg_list %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td>{{ item.title }}</td>
+                    <td>{{ item.status }}</td>
+                    <td>{{ item.city }}</td>
+                    <td>{{ item.user.full_name }}</td>   
+                    
+                   <td>
+  <span>Status:</span>
+  <strong>{{ item.caling_status }}</strong><br>
+
+  {% if item.caling_status == "Verified" %}
+      <a href="{% url 'add_r_verification' 'pg' item.id %}" class="btn btn-success btn-sm">Update</a>
+  {% elif item.caling_status == "Pending" %}
+      <a href="{% url 'add_r_verification' 'pg' item.id %}" class="btn btn-warning btn-sm">Update</a>
+  {% else %}
+      <a href="{% url 'add_r_verification' 'pg' item.id %}" class="btn btn-danger btn-sm">Update</a>
+  {% endif %}
+</td>
+
+
+                   <td>
+  <span>Status:</span>
+  <strong>{{ item.visit_status }}</strong><br>
+
+  {% if item.visit_status == "Verified" %}
+      <a href="{% url 'add_r_verification' 'pg' item.id %}" class="btn btn-success btn-sm">Update</a>
+  {% elif item.visit_status == "Pending" %}
+      <a href="{% url 'add_r_verification' 'pg' item.id %}" class="btn btn-warning btn-sm">Update</a>
+  {% else %}
+      <a href="{% url 'add_r_verification' 'pg' item.id %}" class="btn btn-danger btn-sm">Update</a>
+  {% endif %}
+</td>
+
+                    <td>
+  <span>Status:</span>
+  <strong>{{ item.confirm_status }}</strong><br>
+
+  {% if item.confirm_status == "Verified" %}
+      <a href="{% url 'add_r_verification' 'pg' item.id %}" class="btn btn-success btn-sm">Update</a>
+  {% elif item.confirm_status == "Pending" %}
+      <a href="{% url 'add_r_verification' 'pg' item.id %}" class="btn btn-warning btn-sm">Update</a>
+  {% else %}
+      <a href="{% url 'add_r_verification' 'pg' item.id %}" class="btn btn-danger btn-sm">Update</a>
+  {% endif %}
+</td>
+
+        <td>
+
+  <!-- Payment -->
+  <span>Payment Status:</span>
+  <strong>{{ item.payment_status }}</strong><br>
+
+  {% if item.payment_status == "Verified" %}
+      <a href="{% url 'add_r_verification' 'pg' item.id %}" class="btn btn-success btn-sm mb-2">Update</a>
+  {% elif item.payment_status == "Pending" %}
+      <a href="{% url 'add_r_verification' 'pg' item.id %}" class="btn btn-warning btn-sm mb-2">Update</a>
+  {% else %}
+      <a href="{% url 'add_r_verification' 'pg' item.id %}" class="btn btn-danger btn-sm mb-2">Update</a>
+  {% endif %}
+
+  <br>
+
+  <!-- Sold -->
+  <span>Sold Status:</span>
+  <strong>{{ item.sold_status }}</strong><br>
+
+  {% if item.sold_status == "Verified" %}
+      <a href="{% url 'add_r_verification' 'pg' item.id %}" class="btn btn-success btn-sm">Update</a>
+  {% elif item.sold_status == "Pending" %}
+      <a href="{% url 'add_r_verification' 'pg' item.id %}" class="btn btn-warning btn-sm">Update</a>
+  {% else %}
+      <a href="{% url 'add_r_verification' 'pg' item.id %}" class="btn btn-danger btn-sm">Update</a>
+  {% endif %}
+
+</td>  
+   
+  
+                     
+                    
+                    <td>
+                       <!-- Django template -->    
+                       <a href="{% url 'PGD' item.id %}" class="btn">View PG {{ item.id }}</a>
+
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- -------------------------------- RESIDENTIAL TAB ------------------------------ -->
+    <div class="tab-pane fade" id="resTab">
+        <h4 class="mb-3">Residential Properties</h4>  
+
+        <table class="table table-bordered table-striped">
+            <thead>  
+                <tr>
+                    <th>S No.</th>
+                    <th>User Property</th>
+                    <th>Listing & Status</th>
+                    <th>Location</th>
+                    <th>Owner</th>
+                    <th>Calling</th>
+                    <th>Visiting</th>
+                    <th>Confirmation</th>
+                    <th>Payment & SoldOut</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for item in r_list %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td>{{ item.title }}</td>
+                    <td>{{ item.status }}</td>
+                    <td>{{ item.city }}</td>
+                    <td>{{ item.user.full_name }}</td>
+
+                          <td>
+  <span>Status:</span>
+  <strong>{{ item.caling_status }}</strong><br>
+
+  {% if item.caling_status == "Verified" %}          
+      <a href="{% url 'add_r_verification' 'residential' item.id %}" class="btn btn-success btn-sm">Update</a>
+  {% elif item.caling_status == "Pending" %}
+      <a href="{% url 'add_r_verification' 'residential' item.id %}" class="btn btn-warning btn-sm">Update</a>
+  {% else %}
+      <a href="{% url 'add_r_verification' 'residential' item.id %}" class="btn btn-danger btn-sm">Update</a>
+  {% endif %}
+</td>
+
+
+                   <td>
+  <span>Status:</span>
+  <strong>{{ item.visit_status }}</strong><br>
+
+  {% if item.visit_status == "Verified" %}
+      <a href="{% url 'add_r_verification' 'residential' item.id %}" class="btn btn-success btn-sm">Update</a>
+  {% elif item.visit_status == "Pending" %}
+      <a href="{% url 'add_r_verification' 'residential' item.id %}" class="btn btn-warning btn-sm">Update</a>
+  {% else %}
+      <a href="{% url 'add_r_verification' 'residential' item.id %}" class="btn btn-danger btn-sm">Update</a>
+  {% endif %}
+</td>
+
+                    <td>
+  <span>Status:</span>
+  <strong>{{ item.confirm_status }}</strong><br>
+
+  {% if item.confirm_status == "Verified" %}
+      <a href="{% url 'add_r_verification' 'residential' item.id %}" class="btn btn-success btn-sm">Update</a>
+  {% elif item.confirm_status == "Pending" %}
+      <a href="{% url 'add_r_verification' 'residential' item.id %}" class="btn btn-warning btn-sm">Update</a>
+  {% else %}
+      <a href="{% url 'add_r_verification' 'residential' item.id %}" class="btn btn-danger btn-sm">Update</a>
+  {% endif %}
+</td>
+
+        <td>
+
+  <!-- Payment -->
+  <span>Payment Status:</span>
+  <strong>{{ item.payment_status }}</strong><br>
+
+  {% if item.payment_status == "Verified" %}
+      <a href="{% url 'add_r_verification' 'residential' item.id %}" class="btn btn-success btn-sm mb-2">Update</a>
+  {% elif item.payment_status == "Pending" %}
+      <a href="{% url 'add_r_verification' 'residential' item.id %}" class="btn btn-warning btn-sm mb-2">Update</a>
+  {% else %}
+      <a href="{% url 'add_r_verification' 'residential' item.id %}" class="btn btn-danger btn-sm mb-2">Update</a>
+  {% endif %}
+
+  <br>
+
+  <!-- Sold -->
+  <span>Sold Status:</span>
+  <strong>{{ item.sold_status }}</strong><br>
+
+  {% if item.sold_status == "Verified" %}
+      <a href="{% url 'add_r_verification' 'residential' item.id %}" class="btn btn-success btn-sm">Update</a>
+  {% elif item.sold_status == "Pending" %}
+      <a href="{% url 'add_r_verification' 'residential' item.id %}" class="btn btn-warning btn-sm">Update</a>
+  {% else %}
+      <a href="{% url 'add_r_verification' 'residential' item.id %}" class="btn btn-danger btn-sm">Update</a>
+  {% endif %}
+
+</td>         
+   
+
+<td>
+    <a href="{% url 'R_details' item.id %}" class="btn">View {{ item.id }}</a>    
+</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- --------- SAME COPY FOR COMMERCIAL, BUSINESS, AGRICULTURE, HOME ---------- -->
+   
+
+ 
+
+
+
+
+    <!-- COMMERCIAL TAB -->
+    <div class="tab-pane fade" id="comTab">
+        <h4 class="mb-3">Commertial Properties</h4>
+
+        <table class="table table-bordered table-striped">
+            <thead>
+                <tr>
+                    <th>S No.</th>
+                    <th>User Property</th>
+                    <th>Listing & Status</th>
+                    <th>Location</th>
+                    <th>Owner</th>
+                    <th>Calling</th>
+                    <th>Visiting</th>
+                    <th>Confirmation</th>
+                    <th>Payment & SoldOut</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for item in c_list %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td>{{ item.title }}</td>
+                    <td>{{ item.status }}</td>
+                    <td>{{ item.city }}</td>
+                    <td>{{ item.user.full_name }}</td>
+                    
+                          <td>
+  <span>Status:</span>
+  <strong>{{ item.caling_status }}</strong><br>
+
+  {% if item.caling_status == "Verified" %}
+      <a href="{% url 'add_r_verification' 'commercial' item.id %}" class="btn btn-success btn-sm">Update</a>
+  {% elif item.caling_status == "Pending" %}
+      <a href="{% url 'add_r_verification' 'commercial' item.id %}" class="btn btn-warning btn-sm">Update</a>
+  {% else %}
+      <a href="{% url 'add_r_verification' 'commercial' item.id %}" class="btn btn-danger btn-sm">Update</a>
+  {% endif %}
+</td>
+
+
+                   <td>
+  <span>Status:</span>
+  <strong>{{ item.visit_status }}</strong><br>
+
+  {% if item.visit_status == "Verified" %}
+      <a href="{% url 'add_r_verification' 'commercial' item.id %}" class="btn btn-success btn-sm">Update</a>
+  {% elif item.visit_status == "Pending" %}
+      <a href="{% url 'add_r_verification' 'commercial' item.id %}" class="btn btn-warning btn-sm">Update</a>
+  {% else %}
+      <a href="{% url 'add_r_verification' 'commercial' item.id %}" class="btn btn-danger btn-sm">Update</a>
+  {% endif %}
+</td>
+
+                    <td>
+  <span>Status:</span>
+  <strong>{{ item.confirm_status }}</strong><br>
+
+  {% if item.confirm_status == "Verified" %}
+      <a href="{% url 'add_r_verification' 'commercial' item.id %}" class="btn btn-success btn-sm">Update</a>
+  {% elif item.confirm_status == "Pending" %}
+      <a href="{% url 'add_r_verification' 'commercial' item.id %}" class="btn btn-warning btn-sm">Update</a>
+  {% else %}
+      <a href="{% url 'add_r_verification' 'commercial' item.id %}" class="btn btn-danger btn-sm">Update</a>
+  {% endif %}
+</td>
+
+        <td>
+
+  <!-- Payment -->
+  <span>Payment Status:</span>
+  <strong>{{ item.payment_status }}</strong><br>
+
+  {% if item.payment_status == "Verified" %}
+      <a href="{% url 'add_r_verification' 'commercial' item.id %}" class="btn btn-success btn-sm mb-2">Update</a>
+  {% elif item.payment_status == "Pending" %}
+      <a href="{% url 'add_r_verification' 'commercial' item.id %}" class="btn btn-warning btn-sm mb-2">Update</a>
+  {% else %}
+      <a href="{% url 'add_r_verification' 'commercial' item.id %}" class="btn btn-danger btn-sm mb-2">Update</a>
+  {% endif %}
+
+  <br>
+
+  <!-- Sold -->
+  <span>Sold Status:</span>
+  <strong>{{ item.sold_status }}</strong><br>
+
+  {% if item.sold_status == "Verified" %}
+      <a href="{% url 'add_r_verification' 'commercial' item.id %}" class="btn btn-success btn-sm">Update</a>
+  {% elif item.sold_status == "Pending" %}
+      <a href="{% url 'add_r_verification' 'commercial' item.id %}" class="btn btn-warning btn-sm">Update</a>
+  {% else %}
+      <a href="{% url 'add_r_verification' 'commercial' item.id %}" class="btn btn-danger btn-sm">Update</a>
+  {% endif %}
+
+</td>  
+
+<td>
+    <a href="{% url 'C_details' item.id %}" class="btn">View PG {{ item.id }}</a>
+</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- BUSINESS TAB -->
+    <div class="tab-pane fade" id="busTab">
+        <h4 class="mb-3">Business Properties</h4>
+
+        <table class="table table-bordered table-striped">
+            <thead>
+                <tr>
+                    <th>S No.</th>
+                    <th>User Property</th>
+                    <th>Listing & Status</th>
+                    <th>Location</th>
+                    <th>Owner</th>
+                    <th>Calling</th>
+                    <th>Visiting</th>
+                    <th>Confirmation</th>
+                    <th>Payment & SoldOut</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for item in b_list %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td>{{ item.title }}</td>
+                    <td>{{ item.status }}</td>
+                    <td>{{ item.city }}</td>
+                    <td>{{ item.user.full_name }}</td>
+                    
+                          <td>
+  <span>Status:</span>
+  <strong>{{ item.caling_status }}</strong><br>
+
+  {% if item.caling_status == "Verified" %}
+      <a href="{% url 'add_r_verification' 'business' item.id %}" class="btn btn-success btn-sm">Update</a>
+  {% elif item.caling_status == "Pending" %}
+      <a href="{% url 'add_r_verification' 'business' item.id %}" class="btn btn-warning btn-sm">Update</a>
+  {% else %}
+      <a href="{% url 'add_r_verification' 'business' item.id %}" class="btn btn-danger btn-sm">Update</a>
+  {% endif %}
+</td>
+
+
+                   <td>
+  <span>Status:</span>
+  <strong>{{ item.visit_status }}</strong><br>
+
+  {% if item.visit_status == "Verified" %}
+      <a href="{% url 'add_r_verification' 'business' item.id %}" class="btn btn-success btn-sm">Update</a>
+  {% elif item.visit_status == "Pending" %}
+      <a href="{% url 'add_r_verification' 'business' item.id %}" class="btn btn-warning btn-sm">Update</a>
+  {% else %}
+      <a href="{% url 'add_r_verification' 'business' item.id %}" class="btn btn-danger btn-sm">Update</a>
+  {% endif %}
+</td>
+
+                    <td>
+  <span>Status:</span>
+  <strong>{{ item.confirm_status }}</strong><br>
+
+  {% if item.confirm_status == "Verified" %}
+      <a href="{% url 'add_r_verification' 'business' item.id %}" class="btn btn-success btn-sm">Update</a>
+  {% elif item.confirm_status == "Pending" %}
+      <a href="{% url 'add_r_verification' 'business' item.id %}" class="btn btn-warning btn-sm">Update</a>
+  {% else %}
+      <a href="{% url 'add_r_verification' 'business' item.id %}" class="btn btn-danger btn-sm">Update</a>
+  {% endif %}
+</td>
+
+        <td>
+
+  <!-- Payment -->
+  <span>Payment Status:</span>
+  <strong>{{ item.payment_status }}</strong><br>
+
+  {% if item.payment_status == "Verified" %}
+      <a href="{% url 'add_r_verification' 'business' item.id %}" class="btn btn-success btn-sm mb-2">Update</a>
+  {% elif item.payment_status == "Pending" %}
+      <a href="{% url 'add_r_verification' 'business' item.id %}" class="btn btn-warning btn-sm mb-2">Update</a>
+  {% else %}
+      <a href="{% url 'add_r_verification' 'business' item.id %}" class="btn btn-danger btn-sm mb-2">Update</a>
+  {% endif %}
+
+  <br>
+
+  <!-- Sold -->
+  <span>Sold Status:</span>
+  <strong>{{ item.sold_status }}</strong><br>
+
+  {% if item.sold_status == "Verified" %}
+      <a href="{% url 'add_r_verification' 'business' item.id %}" class="btn btn-success btn-sm">Update</a>
+  {% elif item.sold_status == "Pending" %}
+      <a href="{% url 'add_r_verification' 'business' item.id %}" class="btn btn-warning btn-sm">Update</a>
+  {% else %}
+      <a href="{% url 'add_r_verification' 'business' item.id %}" class="btn btn-danger btn-sm">Update</a>
+  {% endif %}
+
+</td>  
+
+
+<td>
+    <a href="{% url 'business_details' item.id %}" class="btn">View PG {{ item.id }}</a>
+</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- AGRICULTURE TAB -->
+    <div class="tab-pane fade" id="agrTab">
+        <h4 class="mb-3">Agriculture Properties</h4>
+
+        <table class="table table-bordered table-striped">
+            <thead>
+                <tr>
+                    <th>S No.</th>
+                    <th>User Property</th>
+                    <th>Listing & Status</th>
+                    <th>Location</th>
+                    <th>Owner</th>
+                    <th>Calling</th>
+                    <th>Visiting</th>
+                    <th>Confirmation</th>
+                    <th>Payment & SoldOut</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for item in a_list %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td>{{ item.title }}</td>
+                    <td>{{ item.status }}</td>
+                    <td>{{ item.city }}</td>
+                    <td>{{ item.user.full_name }}</td>
+                   
+                          <td>
+  <span>Status:</span>
+  <strong>{{ item.caling_status }}</strong><br>
+
+  {% if item.caling_status == "Verified" %}
+      <a href="{% url 'add_r_verification' 'agriculture' item.id %}" class="btn btn-success btn-sm">Update</a>
+  {% elif item.caling_status == "Pending" %}
+      <a href="{% url 'add_r_verification' 'agriculture' item.id %}" class="btn btn-warning btn-sm">Update</a>
+  {% else %}
+      <a href="{% url 'add_r_verification' 'agriculture' item.id %}" class="btn btn-danger btn-sm">Update</a>
+  {% endif %}
+</td>
+
+
+                   <td>
+  <span>Status:</span>
+  <strong>{{ item.visit_status }}</strong><br>
+
+  {% if item.visit_status == "Verified" %}
+      <a href="{% url 'add_r_verification' 'agriculture' item.id %}" class="btn btn-success btn-sm">Update</a>
+  {% elif item.visit_status == "Pending" %}
+      <a href="{% url 'add_r_verification' 'agriculture' item.id %}" class="btn btn-warning btn-sm">Update</a>
+  {% else %}
+      <a href="{% url 'add_r_verification' 'agriculture' item.id %}" class="btn btn-danger btn-sm">Update</a>
+  {% endif %}
+</td>
+
+                    <td>
+  <span>Status:</span>
+  <strong>{{ item.confirm_status }}</strong><br>
+
+  {% if item.confirm_status == "Verified" %}
+      <a href="{% url 'add_r_verification' 'agriculture' item.id %}" class="btn btn-success btn-sm">Update</a>
+  {% elif item.confirm_status == "Pending" %}
+      <a href="{% url 'add_r_verification' 'agriculture' item.id %}" class="btn btn-warning btn-sm">Update</a>
+  {% else %}
+      <a href="{% url 'add_r_verification' 'agriculture' item.id %}" class="btn btn-danger btn-sm">Update</a>
+  {% endif %}
+</td>   
+
+        <td>
+
+  <!-- Payment -->
+  <span>Payment Status:</span>
+  <strong>{{ item.payment_status }}</strong><br>
+
+  {% if item.payment_status == "Verified" %}
+      <a href="{% url 'add_r_verification' 'agriculture' item.id %}" class="btn btn-success btn-sm mb-2">Update</a>
+  {% elif item.payment_status == "Pending" %}
+      <a href="{% url 'add_r_verification' 'agriculture' item.id %}" class="btn btn-warning btn-sm mb-2">Update</a>
+  {% else %}
+      <a href="{% url 'add_r_verification' 'agriculture' item.id %}" class="btn btn-danger btn-sm mb-2">Update</a>
+  {% endif %}
+
+  <br>
+
+  <!-- Sold -->
+  <span>Sold Status:</span>
+  <strong>{{ item.sold_status }}</strong><br>
+
+  {% if item.sold_status == "Verified" %}
+      <a href="{% url 'add_r_verification' 'agriculture' item.id %}" class="btn btn-success btn-sm">Update</a>
+  {% elif item.sold_status == "Pending" %}
+      <a href="{% url 'add_r_verification' 'agriculture' item.id %}" class="btn btn-warning btn-sm">Update</a>
+  {% else %}
+      <a href="{% url 'add_r_verification' 'agriculture' item.id %}" class="btn btn-danger btn-sm">Update</a>
+  {% endif %}
+
+</td>  
+
+
+<td>
+    <a href="{% url 'ag_details' item.id %}" class="btn">View PG {{ item.id }}</a>
+</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- HOLIDAY HOMES TAB -->
+    <div class="tab-pane fade" id="homeTab">
+         <h4 class="mb-3">Holiday Properties</h4>
+
+        <table class="table table-bordered table-striped">
+            <thead>
+                <tr>
+                    <th>S No.</th>
+                    <th>User Property</th>
+                    <th>Listing & Status</th>
+                    <th>Location</th>
+                    <th>Owner</th>
+                    <th>Calling</th>
+                    <th>Visiting</th>
+                    <th>Confirmation</th>
+                    <th>Payment & SoldOut</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for item in h_list %}   
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td>{{ item.title }}</td>
+                    <td>{{ item.status }}</td>
+                    <td>{{ item.city }}</td>
+                    <td>{{ item.user.full_name }}</td>       
+                    
+                          <td>
+  <span>Status:</span>
+  <strong>{{ item.caling_status }}</strong><br>
+
+  {% if item.caling_status == "Verified" %}
+      <a href="{% url 'add_r_verification' 'holiday' item.id %}" class="btn btn-success btn-sm">Update</a>
+  {% elif item.caling_status == "Pending" %}
+      <a href="{% url 'add_r_verification' 'holiday' item.id %}" class="btn btn-warning btn-sm">Update</a>
+  {% else %}
+      <a href="{% url 'add_r_verification' 'holiday' item.id %}" class="btn btn-danger btn-sm">Update</a>
+  {% endif %}
+</td>
+
+
+                   <td>
+  <span>Status:</span>
+  <strong>{{ item.visit_status }}</strong><br>
+
+  {% if item.visit_status == "Verified" %}
+      <a href="{% url 'add_r_verification' 'holiday' item.id %}" class="btn btn-success btn-sm">Update</a>
+  {% elif item.visit_status == "Pending" %}
+      <a href="{% url 'add_r_verification' 'holiday' item.id %}" class="btn btn-warning btn-sm">Update</a>
+  {% else %}
+      <a href="{% url 'add_r_verification' 'holiday' item.id %}" class="btn btn-danger btn-sm">Update</a>
+  {% endif %}
+</td>
+
+                    <td>
+  <span>Status:</span>
+  <strong>{{ item.confirm_status }}</strong><br>
+
+  {% if item.confirm_status == "Verified" %}
+      <a href="{% url 'add_r_verification' 'holiday' item.id %}" class="btn btn-success btn-sm">Update</a>
+  {% elif item.confirm_status == "Pending" %}
+      <a href="{% url 'add_r_verification' 'holiday' item.id %}" class="btn btn-warning btn-sm">Update</a>
+  {% else %}
+      <a href="{% url 'add_r_verification' 'holiday' item.id %}" class="btn btn-danger btn-sm">Update</a>
+  {% endif %}
+</td>
+
+        <td>
+
+  <!-- Payment -->
+  <span>Payment Status:</span>
+  <strong>{{ item.payment_status }}</strong><br>
+
+  {% if item.payment_status == "Verified" %}
+      <a href="{% url 'add_r_verification' 'holiday' item.id %}" class="btn btn-success btn-sm mb-2">Update</a>
+  {% elif item.payment_status == "Pending" %}
+      <a href="{% url 'add_r_verification' 'holiday' item.id %}" class="btn btn-warning btn-sm mb-2">Update</a>
+  {% else %}
+      <a href="{% url 'add_r_verification' 'holiday' item.id %}" class="btn btn-danger btn-sm mb-2">Update</a>
+  {% endif %}
+
+  <br>
+
+  <!-- Sold -->
+  <span>Sold Status:</span>
+  <strong>{{ item.sold_status }}</strong><br>
+
+  {% if item.sold_status == "Verified" %}
+      <a href="{% url 'add_r_verification' 'holiday' item.id %}" class="btn btn-success btn-sm">Update</a>
+  {% elif item.sold_status == "Pending" %}
+      <a href="{% url 'add_r_verification' 'holiday' item.id %}" class="btn btn-warning btn-sm">Update</a>
+  {% else %}
+      <a href="{% url 'add_r_verification' 'holiday' item.id %}" class="btn btn-danger btn-sm">Update</a>
+  {% endif %}
+
+</td>  
+
+<td>
+    <a href="{% url 'holiday_details' item.id %}" class="btn">View PG {{ item.id }}</a>
+</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>      
+    </div>
+  </div>   
+          <!--End row-->
+        </div>
+        <!--End container-fluid-->
+      </main>
+      <!--End app-wrapper-->
+
+    <!--Script for Change Status-->    
+
+    <script>
+
+    </script>
+   
+ {% endblock content %}           
+ 
+ 
+
+
+
+
+
+
+  
+      
+
+  

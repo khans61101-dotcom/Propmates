@@ -1,0 +1,160 @@
+{% extends "dashboard/base.html" %}
+{% load static %}
+
+{% block title %} Client Properties {% endblock %}
+      
+{% block content %}
+<main class="app-wrapper">
+  <div class="container-fluid">
+    
+    <!-- 🔹 Top Navigation Bar for Properties Page -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 my-3 border-bottom pb-3">
+
+      <!-- 🔸 Left: Title -->
+      <div class="flex-shrink-0">
+        <h2 class="breadcrumb-title mb-0 fs-5 fw-bold">Properties for Client: {{ client }}</h2>  
+      </div>
+
+      <!-- 🔸 Center: Search & Filter -->
+      <div class="flex-grow-1 d-flex justify-content-center">
+        <form method="get" class="d-flex align-items-center gap-3"> 
+          <input 
+            type="text" 
+            name="q" 
+            class="form-control" 
+            placeholder="🔍 Search by title..." 
+            value="{{ request.GET.q|default:'' }}" 
+            style="min-width: 250px; height: 44px;"
+          >
+          <select name="category" class="form-select" style="min-width: 180px; height: 44px;">
+            <option value="">All Categories</option>
+            <option value="residential" {% if request.GET.category == "residential" %}selected{% endif %}>Residential</option>
+            <option value="commercial" {% if request.GET.category == "commercial" %}selected{% endif %}>Commercial</option>
+          </select>
+          <button class="btn btn-primary px-4" style="height: 44px;">Search</button>
+        </form>
+      </div>
+
+      <!-- 🔸 Right: Add Buttons -->
+      <div class="d-flex align-items-center gap-2 flex-shrink-0">
+        <a href="{% url 'add_property_wizard' %}" class="btn btn-primary text-white px-4 py-2">+ Add New Property</a>
+        <a href="{% url 'add_property' %}" class="btn btn-success text-white px-4 py-2">Add Simple Property</a>
+      </div>
+    </div>  
+
+    <!-- 🔹 Properties Section -->
+    <div class="mt-4">
+
+      {% comment %} Commercial Properties {% endcomment %}
+      <h3>Commercial Properties</h3>
+      <table class="table table-bordered">
+        <tr>
+          <th>ID</th><th>Title</th><th>Price</th><th>Status</th>
+        </tr>
+        {% for p in Cproperties %}
+        <tr>
+          <td>{{ forloop.counter }}</td>
+          <td>{{ p.title }}</td>
+          <td>{{ p.price }}</td>
+          <td>{{ p.status }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4">No Commercial Properties Found</td></tr>
+        {% endfor %}
+      </table>
+
+      {% comment %} Residential Properties {% endcomment %}
+      <h3>Residential Properties</h3>
+      <table class="table table-bordered">
+        <tr>
+          <th>ID</th><th>Title</th><th>Price</th><th>Status</th>
+        </tr>
+        {% for p in Rproperties %}
+        <tr>
+         <td>{{ forloop.counter }}</td>
+          <td>{{ p.title }}</td>
+          <td>{{ p.price }}</td>
+          <td>{{ p.status }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4">No Residential Properties Found</td></tr>
+        {% endfor %}
+      </table>
+
+      {% comment %} Holiday Properties {% endcomment %}
+      <h3>Holiday Properties</h3>
+      <table class="table table-bordered">
+        <tr>
+          <th>ID</th><th>Title</th><th>Price</th><th>Status</th>
+        </tr>
+        {% for p in Hproperties %}
+        <tr>
+         <td>{{ forloop.counter }}</td>
+          <td>{{ p.title }}</td>
+          <td>{{ p.price }}</td>
+          <td>{{ p.status }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4">No Holiday Properties Found</td></tr>
+        {% endfor %}
+      </table>
+
+      {% comment %} PG Properties {% endcomment %}
+      <h3>PG Properties</h3>
+      <table class="table table-bordered">
+        <tr>
+          <th>ID</th><th>Title</th><th>Price</th><th>Status</th>
+        </tr>
+        {% for p in Pproperties %}
+        <tr>
+          <td>{{ forloop.counter }}</td>
+          <td>{{ p.title }}</td>
+          <td>{{ p.expected_price }}</td>  
+          <td>{{ p.status }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4">No PG Properties Found</td></tr>
+        {% endfor %}
+      </table>
+
+      {% comment %} Agriculture Properties {% endcomment %}
+      <h3>Agriculture Properties</h3>
+      <table class="table table-bordered">
+        <tr>
+          <th>ID</th><th>Title</th><th>Price</th><th>Status</th>
+        </tr>
+        {% for p in Aproperties %}
+        <tr>
+        <td>{{ forloop.counter }}</td>
+          <td>{{ p.title }}</td>
+          <td>{{ p.price }}</td>
+          <td>{{ p.status }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4">No Agriculture Properties Found</td></tr>
+        {% endfor %}
+      </table>
+
+      {% comment %} Business For Sale Properties {% endcomment %}
+      <h3>Business For Sale Properties</h3>
+      <table class="table table-bordered">
+        <tr>
+          <th>ID</th><th>Title</th><th>Price</th><th>Status</th>
+        </tr>
+        {% for p in Bproperties %}
+        <tr>
+          <td>{{ forloop.counter }}</td>
+          <td>{{ p.title }}</td>
+          <td>{{ p.price }}</td>
+          <td>{{ p.status }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4">No Business Properties Found</td></tr>
+        {% endfor %}
+      </table>
+
+    </div>
+  </div>
+</main>
+{% endblock content %}
+  

@@ -3,8 +3,8 @@
 
 {% block title %} Amenity {% endblock %}
       
-      {% block content %}
-       <main class="app-wrapper">
+{% block content %}
+<main class="app-wrapper">
   <div class="container-fluid">
     <div class="row">
       <div class="col-12">
@@ -12,31 +12,65 @@
           <div class="card-header">
             <h5 class="card-title mb-0">Amenity Information</h5>
           </div>
+
           <div class="card-body">
             <form action="" method="post" enctype="multipart/form-data">
-  {% csrf_token %}
+              {% csrf_token %}
 
               <div class="row">
+
+                <!-- Category Field -->
                 <div class="col-md-6">
                   <div class="mb-3">
-                    <label for="name" class="form-label">Name</label>
-                    <input type="text" class="form-control" id="name" name="name" value="{{ row.name|default:'' }}" required>
+                    <label for="category" class="form-label">Category</label>
+                    
+                    <select class="form-control" id="category" name="category" required>
+                      <option value="">Select Category</option>
+
+                      {% for key, value in CATEGORY_CHOICES %}
+                        <option value="{{ key }}" 
+                          {% if row and row.category == key %} selected {% endif %}
+                        >
+                          {{ value }}
+                        </option>
+                      {% endfor %}
+                    </select>
+
                   </div>
                 </div>
-               
+
+                <!-- Name Field -->
+                <div class="col-md-6">
+                  <div class="mb-3">
+                    <label for="name" class="form-label">Amenity Name</label>
+                    <input 
+                      type="text" 
+                      class="form-control" 
+                      id="name" 
+                      name="name" 
+                      value="{{ row.name|default:'' }}" 
+                      required
+                    >
+                  </div>
+                </div>
+
               </div>
-               <div class="row">
+
+              <div class="row">
                 <div class="col-12">
-                 <button type="submit" class="btn btn-primary">
-  {% if row %} Update {% else %} Submit {% endif %}
-</button>
+                  <button type="submit" class="btn btn-primary">
+                    {% if row %} Update {% else %} Submit {% endif %}
+                  </button>
                 </div>
               </div>
+
             </form>
           </div>
+
         </div>
       </div>
     </div>
   </div>
 </main>
 {% endblock content %}
+  

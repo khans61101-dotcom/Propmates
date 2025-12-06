@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agriculture Property Details</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100">
+
+<header class="bg-white shadow-md sticky top-0 z-50">
+  <div class="max-w-6xl mx-auto px-4 py-4 flex justify-between items-center">
+    <h1 class="text-2xl font-bold text-green-700">🌾 Agriculture Property</h1>
+    <nav class="space-x-6">
+      <a href="#" class="text-gray-600 hover:text-green-600">Home</a>
+      <a href="#" class="text-gray-600 hover:text-green-600">About</a>
+      <a href="#" class="text-gray-600 hover:text-green-600">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<div class="max-w-6xl mx-auto px-4 mt-10">
+
+  <!-- Gallery -->
+  <h3 class="text-2xl mt-10 mb-3 font-bold text-gray-800">📸 Gallery</h3>
+  <div id="gallery" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4"></div>
+  <p id="noImages" class="text-center text-gray-500 mt-4 hidden">No images found.</p>
+
+  <!-- Video -->
+  <h3 class="text-2xl mt-10 mb-3 font-bold text-gray-800">🎥 Property Video</h3>
+  <video id="videoBox" controls class="w-full h-80 rounded-lg shadow hidden"></video>
+
+  <h2 class="text-3xl font-semibold text-gray-800 text-center mt-10">Complete Agriculture Details</h2>
+  <p class="text-gray-500 text-center mb-8">All details fetched from API</p>
+
+  <!-- Details -->
+  <div id="details" class="bg-white shadow-md p-6 rounded-xl"></div>
+
+</div>
+
+<footer class="bg-white py-6 mt-16 shadow-inner">
+  <div class="max-w-6xl mx-auto text-center text-gray-500">
+    © 2025 Property App — All Rights Reserved.
+  </div>
+</footer>
+
+<script>
+
+  const propertyID = "{{ property_id }}";  
+  console.log("Agriculture ID =", propertyID);
+
+  async function loadPage() {
+    const API_URL = `http://127.0.0.1:8000/api/property/detail/agriculture/${propertyID}/`;
+
+    const detailsBox = document.getElementById("details");
+    const gallery = document.getElementById("gallery");
+    const noImages = document.getElementById("noImages");
+    const videoBox = document.getElementById("videoBox");
+
+    try {
+      const res = await fetch(API_URL);
+      const data = await res.json();
+
+      /* DETAILS */
+      detailsBox.innerHTML = `
+        <h2 class="text-2xl font-bold mb-3">${data.title || "No Title"}</h2>
+
+        <p><b>Description:</b> ${data.description || "-"}</p>
+        <p><b>Status:</b> ${data.status}</p>
+        <p><b>Category:</b> ${data.category}</p>
+
+        <h3 class="text-xl font-semibold mt-4">📦 Property Info</h3>
+        <p><b>Total Area:</b> ${data.total_area} ${data.area_unit}</p>
+        <p><b>Water Source:</b> ${data.water_source}</p>
+        <p><b>Soil Type:</b> ${data.soil_type}</p>
+        <p><b>Current Use:</b> ${data.current_use}</p>
+        <p><b>Ownership:</b> ${data.ownership_type}</p>
+
+        <h3 class="text-xl font-semibold mt-4">💰 Pricing</h3>
+        <p><b>Price:</b> ₹${data.expected_price}</p>
+        <p><b>Payment Frequency:</b> ${data.payment_frequency}</p>
+
+        <h3 class="text-xl font-semibold mt-4">⚡ Utilities & Features</h3>
+        <p><b>Fenced:</b> ${data.fenced_property}</p>
+        <p><b>Road Access:</b> ${data.road_access}</p>
+        <p><b>Electricity:</b> ${data.electricity_available}</p>
+        <p><b>Irrigation:</b> ${data.irrigation_system}</p>
+
+        <h3 class="text-xl font-semibold mt-4">📍 Location</h3>
+        <p><b>City:</b> ${data.city}</p>
+        <p><b>State:</b> ${data.state}</p>
+        <p><b>Country:</b> ${data.country}</p>
+        <p><b>Address:</b> ${data.address}</p>
+        <p><b>Landmark:</b> ${data.landmark}</p>
+        <p><b>Pincode:</b> ${data.pincode}</p>
+        <p><b>Latitude:</b> ${data.latitude}</p>
+        <p><b>Longitude:</b> ${data.longitude}</p>
+      `;
+
+      /* IMAGES */
+      gallery.innerHTML = "";
+
+      if (!data.media || data.media.length === 0) {
+        noImages.classList.remove("hidden");
+      } else {
+        data.media.forEach((m) => {
+          const imgURL = m.image || m.image_360;
+
+          if (imgURL) {
+            const img = document.createElement("img");
+            img.src = imgURL;
+            img.className = 
+              "w-full h-40 object-cover rounded-lg shadow hover:scale-105 transition-all";
+            gallery.appendChild(img);
+          }
+        });
+      }
+  
+      /* VIDEO */
+      let videoUrl = null;
+
+      data.media.forEach((m) => {
+        if (m.video_file) videoUrl = m.video_file;
+        if (m.video_url) videoUrl = m.video_url;
+      });
+
+      if (videoUrl) {
+        videoBox.src = videoUrl;
+        videoBox.classList.remove("hidden");
+      }
+
+    } catch (err) {
+      console.error(err);
+      detailsBox.innerHTML = "<p class='text-red-500'>Failed to load data.</p>";
+    }
+  }
+
+  window.onload = loadPage;   
+
+</script>
+
+</body>
+</html>
+      

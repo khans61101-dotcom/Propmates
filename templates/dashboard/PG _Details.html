@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Property Full Details</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100">
+
+  <!-- Header -->
+  <header class="bg-white shadow-md sticky top-0 z-50">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex justify-between items-center">
+      <h1 class="text-2xl font-bold text-blue-600">🏠 Property Details</h1>
+      <nav class="space-x-6">
+        <a href="#" class="text-gray-600 hover:text-blue-600">Home</a>
+        <a href="#" class="text-gray-600 hover:text-blue-600">About</a>
+        <a href="#" class="text-gray-600 hover:text-blue-600">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="max-w-6xl mx-auto px-4 mt-10">
+    
+    <!-- IMAGES -->  
+    <h3 class="text-2xl mt-10 mb-3 font-bold text-gray-800">📸 Gallery</h3>
+
+    <div id="gallery" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4"></div>
+
+    <p id="noImages" class="text-center text-gray-500 mt-4 hidden">No images found.</p>
+
+    <!-- VIDEO -->
+    <h3 class="text-2xl mt-10 mb-3 font-bold text-gray-800">🎥 Property Video</h3>
+    <video id="videoBox" controls class="w-full h-80 rounded-lg shadow hidden"></video>
+
+    <!-- PAGE TITLE -->
+    <h2 class="text-3xl font-semibold text-gray-800 text-center">Complete Property Page</h2>
+    <p class="text-gray-500 text-center">All details fetched from API</p>
+
+    <!-- PROPERTY DETAILS -->
+    <div id="details" class="bg-white shadow-md mt-8 p-6 rounded-xl"></div>
+
+    
+
+  </div>
+
+  <footer class="bg-white py-6 mt-16 shadow-inner">
+    <div class="max-w-6xl mx-auto text-center text-gray-500">
+      © 2025 Property App — All Rights Reserved. const propertyID = "{{ property_id }}";  
+    </div>
+  </footer>
+
+  <script>
+   
+
+  
+      
+    const propertyID = "{{ property_id }}";     
+    console.log("Property ID =", propertyID);        
+
+    
+
+    async function loadPage() {  
+      
+      const API_URL = `http://127.0.0.1:8000/api/property/detail/pg/${propertyID}/`;                 
+
+      const detailsBox = document.getElementById("details");
+      const gallery = document.getElementById("gallery");
+      const noImages = document.getElementById("noImages");
+      const videoBox = document.getElementById("videoBox");
+
+      try {
+        const res = await fetch(API_URL);
+        const data = await res.json();
+
+        /* --------------------
+            SHOW FULL DETAILS
+        ----------------------*/
+        detailsBox.innerHTML = `
+          <h2 class="text-2xl font-bold mb-3">${data.title || "No Title"}</h2>
+
+          <p class="text-gray-700"><b>Description:</b> ${data.description || "-"}</p>
+          <p class="text-gray-700"><b>Status:</b> ${data.status}</p>
+          <p class="text-gray-700"><b>Category:</b> ${data.category}</p>
+
+          <p class="text-gray-700 mt-2"><b>Price:</b> ₹${data.expected_price}</p>
+
+          <h3 class="text-xl font-semibold mt-4">📍 Location</h3>
+          <p class="text-gray-700"><b>City:</b> ${data.city}</p>
+          <p class="text-gray-700"><b>State:</b> ${data.state}</p>
+          <p class="text-gray-700"><b>Country:</b> ${data.country}</p>
+          <p class="text-gray-700"><b>Address:</b> ${data.address}</p>
+          <p class="text-gray-700"><b>Latitude:</b> ${data.latitude}</p>
+          <p class="text-gray-700"><b>Longitude:</b> ${data.longitude}</p>
+
+          <h3 class="text-xl font-semibold mt-4">👤 User Details</h3>
+          <p><b>Name:</b> ${data.user_details.full_name}</p>
+          <p><b>Email:</b> ${data.user_details.email}</p>
+          <p><b>Phone:</b> ${data.user_details.phone}</p>
+
+          <h3 class="text-xl font-semibold mt-4">🛏 PG Details</h3>
+          <p><b>Room Type:</b> ${data.room_type}</p>
+          <p><b>Total Beds:</b> ${data.total_beds}</p>
+          <p><b>Attached Bathroom:</b> ${data.attached_bathroom}</p>
+          <p><b>Kitchen Access:</b> ${data.kitchen_access}</p>
+          <p><b>Laundry Access:</b> ${data.laundry_access}</p>
+          <p><b>Water:</b> ${data.water}</p>
+          <p><b>WiFi:</b> ${data.wifi}</p>
+        `;
+
+        /* --------------------
+            SHOW IMAGES
+        ----------------------*/
+        gallery.innerHTML = "";
+
+        if (!data.media || data.media.length === 0) {
+          noImages.classList.remove("hidden");
+        } else {
+          data.media.forEach((item) => {
+            let imgURL =
+              item.image ||
+              item.exterior_image ||
+              item.master_plan_image ||
+              item.location_map_image ||
+              item.kitchen_image ||
+              item.living_room_image ||
+              item.bedroom_image ||
+              item.bathroom_image;
+
+            if (imgURL) {
+              const img = document.createElement("img");
+              img.src = imgURL;
+              img.className =
+                "w-full h-40 object-cover rounded-lg shadow-md hover:scale-105 transition-all";
+              gallery.appendChild(img);
+            }
+          });
+        }
+
+        /* --------------------
+            SHOW VIDEO
+        ----------------------*/
+        let videoUrl = null;
+
+        data.media.forEach((m) => {
+          if (m.video_file) {
+            videoUrl = m.video_file;
+          }
+          if (m.video_url) {
+            videoUrl = m.video_url;
+          }
+        });
+
+        if (videoUrl) {
+          videoBox.src = videoUrl;
+          videoBox.classList.remove("hidden");
+        }
+
+      } catch (err) {
+        console.error(err);
+        detailsBox.innerHTML = "<p class='text-red-500'>Failed to load data.</p>";
+      }
+    }
+
+    window.onload = loadPage;
+  </script>
+
+</body>
+</html>  
+   

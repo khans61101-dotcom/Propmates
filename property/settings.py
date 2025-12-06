@@ -40,24 +40,36 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'rest_framework',
-    'rest_framework_simplejwt',
-    'pro',
-    'smart_selects',
-    'import_export',
+    
+    'pro',  
+    'smart_selects',     
+    'import_export',  
+    
+    "rest_framework_simplejwt.token_blacklist",    
+    
+     
     
     
 ]
 
-MIDDLEWARE = [
-    'corsheaders.middleware.CorsMiddleware',
+
+
+AUTHENTICATION_BACKENDS = [
+    "django.contrib.auth.backends.ModelBackend",
+]  
+   
+
+MIDDLEWARE = [  
+    
+    'corsheaders.middleware.CorsMiddleware',  
     'django.middleware.security.SecurityMiddleware',
-    'django.contrib.sessions.middleware.SessionMiddleware',
+    'django.contrib.sessions.middleware.SessionMiddleware',  
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
-    'pro.session_auth_middleware.RegesterUserSessionMiddleware',
+    
 ]
 
 ROOT_URLCONF = 'property.urls'
@@ -113,25 +125,51 @@ CORS_ALLOW_HEADERS = [
     'x-csrftoken',
     'x-requested-with',
 ]
+# DATABASES = {
+#     'default': {
+#        'ENGINE': 'django.db.backends.mysql',
+#         'NAME': 'prakruti_property',
+#         'USER': 'prakruti_sciencecentergawlior',
+#         'PASSWORD': 'sciencecenter123@',
+#         'HOST': 'www.prakrutishala.org',
+#         'PORT':'3306',
+        
+#     }
+# }
+
 DATABASES = {
     'default': {
-       'ENGINE': 'django.db.backends.mysql',
-        'NAME': 'prakruti_property',
-        'USER': 'prakruti_sciencecentergawlior',
-        'PASSWORD': 'sciencecenter123@',
-        'HOST': 'www.prakrutishala.org',
-        'PORT':'3306',
-        
-    }
-}
+        'ENGINE': 'django.db.backends.mysql',
+        'NAME': 'namamidb',                             
+        'USER': 'root',  
+        'PASSWORD': 'Sajid@123',                          
+        'HOST': 'localhost',                
+        'PORT': '3306',                  
+         
+    }   
+} 
 
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': (
         'rest_framework_simplejwt.authentication.JWTAuthentication',
-    )
+    ),
+
+    # 🔥 Pagination Setup (Correct)
+    'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.PageNumberPagination',
+    'PAGE_SIZE': 10,
+}  
+
+SIMPLE_JWT = {
+    "ACCESS_TOKEN_LIFETIME": timedelta(minutes=5),
+    "REFRESH_TOKEN_LIFETIME": timedelta(days=7),
+    "ROTATE_REFRESH_TOKENS": True,
+    "BLACKLIST_AFTER_ROTATION": True,
+    "AUTH_HEADER_TYPES": ("Bearer",),  
 }
+
+
 AUTH_USER_MODEL = 'pro.CustomUser'
-# Password validation
+# Password validation  
 # https://docs.djangoproject.com/en/5.2/ref/settings/#auth-password-validators
 SIMPLE_JWT = {
     "ACCESS_TOKEN_LIFETIME": timedelta(minutes=360),
@@ -169,12 +207,34 @@ USE_I18N = True
 USE_TZ = True
 
 
+# SIMPLE IN-MEMORY CACHE (Django default)
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+        "LOCATION": "unique-otp-cache",
+    }
+}
+CORS_ALLOW_ALL_ORIGINS = True
+# EMAIL SETTINGS (Gmail SMTP)
+EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"  
+EMAIL_HOST = "smtp.gmail.com"
+EMAIL_PORT = 587
+EMAIL_USE_TLS = True
+
+EMAIL_HOST_USER = "skingkhan9174@gmail.com"        # आपका Gmail
+EMAIL_HOST_PASSWORD = "nknmmqleiwbqiukk"     # Gmail App Password   
+
+
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/5.2/howto/static-files/
 
 STATIC_URL = '/static/'
 STATICFILES_DIRS = [BASE_DIR / "static"]
 STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
+
+
+MEDIA_URL = '/uploads/'
+MEDIA_ROOT = BASE_DIR / 'uploads'     
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 SESSION_COOKIE_SAMESITE = 'Lax'  # or 'None' for cross-site

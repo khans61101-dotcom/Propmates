@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Business For Sale - Details</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100">
+
+  <!-- Header -->
+  <header class="bg-white shadow-md sticky top-0 z-50">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex justify-between items-center">
+      <h1 class="text-2xl font-bold text-blue-600">🏢 Business For Sale Details</h1>
+      <nav class="space-x-6">
+        <a href="#" class="text-gray-600 hover:text-blue-600">Home</a>
+        <a href="#" class="text-gray-600 hover:text-blue-600">About</a>
+        <a href="#" class="text-gray-600 hover:text-blue-600">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="max-w-6xl mx-auto px-4 mt-10">
+
+    <!-- GALLERY -->
+    <h3 class="text-2xl mt-10 mb-3 font-bold text-gray-800">📸 Gallery</h3>
+    <div id="gallery" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4"></div>
+    <p id="noImages" class="text-center text-gray-500 mt-4 hidden">No images found.</p>
+
+    <!-- VIDEO -->
+    <h3 class="text-2xl mt-10 mb-3 font-bold text-gray-800">🎥 Business Video</h3>
+    <video id="videoBox" controls class="w-full h-80 rounded-lg shadow hidden"></video>
+
+    <!-- DETAILS -->
+    <h2 class="text-3xl font-semibold text-gray-800 text-center">Business Details</h2>
+    <p class="text-gray-500 text-center">Fetched from API</p>
+
+    <div id="details" class="bg-white shadow-md mt-8 p-6 rounded-xl"></div>
+
+  </div>
+
+  <footer class="bg-white py-6 mt-16 shadow-inner">
+    <div class="max-w-6xl mx-auto text-center text-gray-500">
+      © 2025 Property App — All Rights Reserved.
+    </div>
+  </footer>
+
+  <script>
+
+    const propertyID = "{{ property_id }}";
+    console.log("Business ID:", propertyID);
+
+    async function loadPage() {
+      const API_URL = `http://127.0.0.1:8000/api/property/detail/business/${propertyID}/`;
+
+      const gallery = document.getElementById("gallery");
+      const noImages = document.getElementById("noImages");
+      const detailsBox = document.getElementById("details");
+      const videoBox = document.getElementById("videoBox");
+
+      try {
+        const res = await fetch(API_URL);
+        const data = await res.json();
+
+        /* -----------------------------------
+                BUSINESS MAIN DETAILS
+        ----------------------------------- */
+
+        detailsBox.innerHTML = `
+          <h2 class="text-2xl font-bold mb-3">${data.title}</h2>
+
+          <p><b>Business Type:</b> ${data.business_type}</p>
+          <p><b>Established Year:</b> ${data.established_year || "-"}</p>
+          <p><b>Bedrooms:</b> ${data.bedrooms}</p>
+          <p><b>Bathrooms:</b> ${data.bathrooms}</p>
+          <p><b>Total Area:</b> ${data.total_area} sq.ft</p>
+
+          <h3 class="text-xl font-semibold mt-4">💰 Financials</h3>
+          <p><b>Asking Price:</b> ₹${data.asking_price}</p>
+          <p><b>Price Negotiable:</b> ${data.price_negotiable ? "Yes" : "No"}</p>
+          <p><b>Monthly Revenue:</b> ₹${data.monthly_revenue || "-"}</p>
+          <p><b>Profit Margin:</b> ${data.profit_margin || "-"}</p>
+          <p><b>Employees:</b> ${data.number_of_employees}</p>
+
+          <h3 class="text-xl font-semibold mt-4">📌 Location</h3>
+          <p><b>City:</b> ${data.city}</p>
+          <p><b>State:</b> ${data.state}</p>
+          <p><b>Country:</b> ${data.country}</p>
+          <p><b>Address:</b> ${data.address}</p>
+          <p><b>Landmark:</b> ${data.landmark || "-"}</p>
+          <p><b>Pincode:</b> ${data.pincode || "-"}</p>
+
+          <h3 class="text-xl font-semibold mt-4">📞 Contact Information</h3>
+          <p><b>Person:</b> ${data.contact_person}</p>
+          <p><b>Phone:</b> ${data.contact_phone}</p>
+          <p><b>Email:</b> ${data.contact_email}</p>
+
+          <h3 class="text-xl font-semibold mt-4">📝 Description</h3>
+          <p>${data.description}</p>
+
+          <h3 class="text-xl font-semibold mt-4">🏢 Facilities Included</h3>
+          <p>${data.facilities_included || "-"}</p>
+
+          <h3 class="text-xl font-semibold mt-4">📌 Reason For Sale</h3>
+          <p>${data.reason_for_sale || "-"}</p>
+
+          <h3 class="text-xl font-semibold mt-4">🏷 Amenities</h3>
+          <p>${data.amenities.join(", ") || "-"}</p>
+        `;
+
+        /* -----------------------------------
+                IMAGE GALLERY
+        ----------------------------------- */
+        gallery.innerHTML = "";
+
+        if (!data.media || data.media.length === 0) {
+          noImages.classList.remove("hidden");
+        } else {
+          data.media.forEach((m) => {
+            const imgURL =
+              m.image ||
+              m.exterior_image ||
+              m.living_room_image ||
+              m.bedroom_image ||
+              m.bathroom_image ||
+              m.kitchen_image ||
+              m.floor_plan_image ||
+              m.master_plan_image ||
+              m.location_map_image ||
+              m.image_360;
+
+            if (imgURL) {
+              const img = document.createElement("img");
+              img.src = imgURL;
+              img.className =
+                "w-full h-40 object-cover rounded-lg shadow hover:scale-105 transition-transform";
+              gallery.appendChild(img);
+            }
+          });
+        }
+
+        /* -----------------------------------
+                VIDEO
+        ----------------------------------- */
+        let videoURL = null;
+
+        data.media.forEach((m) => {
+          if (m.video_file) videoURL = m.video_file;
+          if (m.video_url) videoURL = m.video_url;
+        });
+
+        if (videoURL) {
+          videoBox.src = videoURL;
+          videoBox.classList.remove("hidden");
+        }
+
+      } catch (error) {
+        console.error("Error loading business details:", error);
+        detailsBox.innerHTML = `<p class="text-red-500">Failed to load business details.</p>`;
+      }
+    }
+
+    window.onload = loadPage;
+
+  </script>
+
+</body>
+</html>
+       

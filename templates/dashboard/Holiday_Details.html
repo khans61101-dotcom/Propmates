@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Holiday Property Details</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100">
+
+<header class="bg-white shadow-md sticky top-0 z-50">
+  <div class="max-w-6xl mx-auto px-4 py-4 flex justify-between items-center">
+    <h1 class="text-2xl font-bold text-blue-700">🏝️ Holiday Property</h1>
+    <nav class="space-x-6">
+      <a href="#" class="text-gray-600 hover:text-blue-600">Home</a>
+      <a href="#" class="text-gray-600 hover:text-blue-600">About</a>
+      <a href="#" class="text-gray-600 hover:text-blue-600">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<div class="max-w-6xl mx-auto px-4 mt-10">
+
+  <!-- Gallery -->
+  <h3 class="text-2xl mt-10 mb-3 font-bold text-gray-800">📸 Gallery</h3>
+  <div id="gallery" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4"></div>
+  <p id="noImages" class="text-center text-gray-500 mt-4 hidden">No images found.</p>
+
+  <!-- Video -->
+  <h3 class="text-2xl mt-10 mb-3 font-bold text-gray-800">🎥 Property Video</h3>
+  <video id="videoBox" controls class="w-full h-80 rounded-lg shadow hidden"></video>
+
+  <!-- 360 -->
+  <h3 class="text-2xl mt-10 mb-3 font-bold text-gray-800">🌀 360° Image</h3>
+  <div id="img360Box" class="w-full"></div>
+
+  <h2 class="text-3xl font-semibold text-gray-800 text-center mt-10">Holiday Property Details</h2>
+  <p class="text-gray-500 text-center mb-8">All details fetched from API</p>
+
+  <!-- Details -->
+  <div id="details" class="bg-white shadow-md p-6 rounded-xl"></div>
+
+</div>
+
+<footer class="bg-white py-6 mt-16 shadow-inner">
+  <div class="max-w-6xl mx-auto text-center text-gray-500">
+    © 2025 Property App — All Rights Reserved.
+  </div>
+</footer>
+
+<script>
+
+  const propertyID = "{{ property_id }}";  
+  console.log("Holiday ID =", propertyID);     
+
+  async function loadPage() {
+    const API_URL = `http://127.0.0.1:8000/api/property/detail/holiday/${propertyID}/`;
+
+    const detailsBox = document.getElementById("details");
+    const gallery = document.getElementById("gallery");
+    const noImages = document.getElementById("noImages");
+    const videoBox = document.getElementById("videoBox");
+    const img360Box = document.getElementById("img360Box");
+
+    try {
+      const res = await fetch(API_URL);
+      const data = await res.json();
+
+      /* DETAILS */
+      detailsBox.innerHTML = `
+        <h2 class="text-2xl font-bold mb-3">${data.title || "No Title"}</h2>
+
+        <p><b>Description:</b> ${data.description || "-"}</p>
+        <p><b>Status:</b> ${data.status}</p>
+        <p><b>Category:</b> ${data.category}</p>
+
+        <h3 class="text-xl font-semibold mt-4">🏡 Property Info</h3>
+        <p><b>Type:</b> ${data.Subproperty_type}</p>
+        <p><b>Listing Type:</b> ${data.listing_type}</p>
+        <p><b>Price:</b> ${data.currency} ${data.price}</p>
+        <p><b>Price Type:</b> ${data.price_type}</p>
+        <p><b>Payment Frequency:</b> ${data.payment_frequency}</p>
+
+        <h3 class="text-xl font-semibold mt-4">📏 Area Details</h3>
+        <p><b>Builtup Area:</b> ${data.builtup_area}</p>
+        <p><b>Carpet Area:</b> ${data.carpet_area}</p>
+        <p><b>Plot Area:</b> ${data.plot_area}</p>
+
+        <h3 class="text-xl font-semibold mt-4">🛌 Specifications</h3>
+        <p><b>Bedrooms:</b> ${data.bedrooms}</p>
+        <p><b>Bathrooms:</b> ${data.bathrooms}</p>
+        <p><b>Balconies:</b> ${data.balconies}</p>
+        <p><b>Furnishing:</b> ${data.furnishing}</p>
+        <p><b>Floor:</b> ${data.floor_number} / ${data.total_floors}</p>
+        <p><b>Property Age:</b> ${data.property_age}</p>
+        <p><b>Parking:</b> ${data.parking_spaces}</p>
+        <p><b>Facing:</b> ${data.facing_direction}</p>
+
+        <h3 class="text-xl font-semibold mt-4">📍 Location</h3>
+        <p><b>Country:</b> ${data.country}</p>
+        <p><b>State:</b> ${data.state}</p>
+        <p><b>City:</b> ${data.city}</p>
+        <p><b>Locality:</b> ${data.locality}</p>
+        <p><b>Address:</b> ${data.address}</p>
+        <p><b>Landmark:</b> ${data.landmark}</p>
+        <p><b>Pincode:</b> ${data.pincode}</p>
+
+        <h3 class="text-xl font-semibold mt-4">🧭 Nearby Places</h3>
+        <p><b>Beach Distance:</b> ${data.beach_distance}</p>
+        <p><b>Market Distance:</b> ${data.market_distance}</p>
+        <p><b>Restaurant Distance:</b> ${data.restaurant_distance}</p>
+        <p><b>Airport Distance:</b> ${data.airport_distance}</p>
+
+        <h3 class="text-xl font-semibold mt-4">👤 Owner / Agent</h3>
+        <p><b>Listed By:</b> ${data.listed_by}</p>
+        <p><b>Owner Name:</b> ${data.owner_name}</p>
+        <p><b>Contact:</b> ${data.contact_number}</p>
+        <p><b>Email:</b> ${data.email}</p>
+      `;
+
+      /* IMAGES */
+      gallery.innerHTML = "";
+
+      if (!data.media || data.media.length === 0) {
+        noImages.classList.remove("hidden");
+      } else {
+        data.media.forEach((m) => {
+          const imgURL =
+            m.image ||
+            m.exterior_image ||
+            m.living_room_image ||
+            m.bedroom_image ||
+            m.bathroom_image ||
+            m.kitchen_image ||
+            m.floor_plan_image ||
+            m.master_plan_image ||
+            m.location_map_image;
+
+          if (imgURL) {
+            gallery.innerHTML += `
+              <img src="${imgURL}" class="w-full h-40 object-cover rounded-lg shadow hover:scale-105 transition-all">
+            `;
+          }
+        });
+      }
+
+      /* 360 IMAGE */
+      const img360 = data.media.find(m => m.image_360);
+      if (img360) {
+        img360Box.innerHTML = `
+          <img src="${img360.image_360}" class="w-full h-80 object-cover rounded-lg shadow">
+        `;
+      }
+
+      /* VIDEO */
+      let videoUrl = null;
+
+      data.media.forEach((m) => {
+        if (m.video_file) videoUrl = m.video_file;
+        if (m.video_url) videoUrl = m.video_url;
+      });
+
+      if (videoUrl) {
+        videoBox.src = videoUrl;
+        videoBox.classList.remove("hidden");
+      }
+
+    } catch (err) {
+      console.error(err);
+      detailsBox.innerHTML = "<p class='text-red-500'>Failed to load data.</p>";
+    }
+  }
+
+  window.onload = loadPage;   
+
+</script>
+
+</body>  
+</html>
+   

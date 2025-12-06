@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verification</title>
+
+    <!-- BOOTSTRAP 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            background: #f5f6fa;
+        }
+        .card {
+            border-radius: 15px;
+            box-shadow: 0px 4px 12px rgba(0,0,0,0.1);
+        }
+        label {
+            font-weight: 600;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+
+        <div class="col-md-6">
+            <div class="card p-4">
+
+                <h3 class="text-center mb-3">Add Verification</h3>
+
+                <p><strong>Property: </strong> {{ property.title }}</p>    
+
+                <form method="POST" enctype="multipart/form-data">
+                    {% csrf_token %}
+
+                    <!-- Verification Type -->
+                    <label>Verification Type</label>
+                    <select name="verification_type" class="form-select">
+                        <option value="PropertyVelid">Property Valid</option>
+                        <option value="Document">Document</option>
+                        <option value="ClientVisiting">Client Visiting</option>
+                        <option value="ClientCanformation">Client Confirmation</option>
+                        <option value="Payment">Payment</option>
+                        <option value="SaleOut">SaleOut</option>
+                        <option value="other">Other</option>
+                    </select>
+
+                    <!-- Status -->
+                    <label>Status</label>
+                    <select name="status" class="form-select">
+                        <option value="Pending">Pending</option>
+                        <option value="In Review">In Review</option>
+                        <option value="Verified">Verified</option>
+                        <option value="Rejected">Rejected</option>
+                    </select>
+
+                   <label>Upload Documents</label>    
+                   <input type="file" name="documents" class="form-control" multiple>
+
+                    <!-- Remarks -->
+                    <label>Remarks</label>
+                    <textarea name="remarks" rows="3" class="form-control" placeholder="Write any remarks..."></textarea>
+
+                    <button class="btn btn-success w-100 mt-4">Save Verification</button>
+
+                </form>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+</body>
+</html>
+     

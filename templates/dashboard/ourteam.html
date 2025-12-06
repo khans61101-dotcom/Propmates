@@ -42,7 +42,7 @@
                     <input type="email" class="form-control" id="email" name="email" value="{{ member.email|default:'' }}" required>
                   </div>
                 </div>
-              </div>
+              </div>   
               
               <div class="row">
                 <div class="col-md-6">
@@ -73,13 +73,25 @@
                   </div>
                 </div>
                 <div class="col-md-6">
+              <div class="mb-3">
+                <label class="form-label">Password</label>
+                <input type="password" class="form-control"
+                       name="password" value="{{ member.password|default:'' }}">
+              </div>
+              </div>      
+                <div class="col-md-6">
                   <div class="mb-3">
                     <label for="rating" class="form-label">Rating</label>
                     <input type="number" class="form-control" id="rating" name="rating" min="0" value="{{ member.rating|default:'' }}" max="50" required>
                   </div>
                 </div>
               </div>
+
+             
               
+            <br>  
+
+              <h5 class="mt-4">Self Location</h5>  
               <div class="row">
                 <div class="col-md-4">
                   <div class="mb-3">
@@ -120,8 +132,93 @@
                     <input type="text" class="form-control" id="pincode" name="pincode" value="{{ member.pincode|default:'' }}" required>
                   </div>
                 </div>
-              </div>
+              </div>   
+
               
+
+
+              <h5 class="mt-4">Location (Preferred Location)</h5>  
+
+<div class="row">
+  <div class="col-md-4">
+    <div class="mb-3">
+      <label for="Pcountry" class="form-label">Preferred Country</label>
+      <select class="form-control" id="Pcountry" name="Pcountry" required>
+        <option value="">Select Country</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="mb-3">
+      <label for="Pstate" class="form-label">Preferred State</label>
+      <select class="form-control" id="Pstate" name="Pstate" required disabled>
+        <option value="">Select State</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="mb-3">
+      <label for="Pcity" class="form-label">Preferred City</label>
+      <select class="form-control" id="Pcity" name="Pcity" required disabled>
+        <option value="">Select City</option>
+      </select>
+    </div>
+  </div>
+
+  
+</div>
+
+<div class="row">
+  <div class="col-md-4">
+    <div class="mb-3">
+      <label for="Plocality" class="form-label">Preferred Locality</label>
+      <input type="text" class="form-control" id="Plocality" name="Plocality" 
+      value="{{ member.Plocality|default:'' }}" required>         
+    </div>
+  </div>
+      
+  <div class="col-8">
+    <div class="mb-3">
+      <label for="Paddress" class="form-label">Preferred Address</label>
+      <input type="text" class="form-control" id="Paddress" name="Paddress" 
+      value="{{ member.Paddress|default:'' }}" required>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="mb-3">
+      <label for="Ppincode" class="form-label">Preferred Pincode</label>
+      <input type="text" class="form-control" id="Ppincode" name="Ppincode" 
+      value="{{ member.Ppincode|default:'' }}" required>
+    </div>
+  </div>
+</div>
+
+
+ <div class="col-md-4">
+    <div class="mb-6">
+     <label for="Role" class="form-label">Preferred Role</label>
+       <select name="Role" id="Role"
+    class="w-full border border-gray-300 rounded-lg px-3 py-2 bg-white focus:ring-2 focus:ring-indigo-500 outline-none">
+    <option value="">Select Role</option>
+
+    {% for r in roles %}
+      <option class="text-black" value="{{ r.role }}">
+        {{ r.role }}
+      </option>
+    {% endfor %}
+   </select>      
+  
+   
+    
+    </div>   
+  </div>  
+
+
+
+              <br>  
               <div class="row">
                 <div class="col-8">
                   <div class="mb-3">
@@ -352,6 +449,168 @@ document.addEventListener('DOMContentLoaded', function() {
             checkbox.parentElement.style.opacity = '1';
         });
     }
+});
+</script>   
+
+
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+
+    const PcountrySelect = document.getElementById('Pcountry');
+    const PstateSelect = document.getElementById('Pstate');
+    const PcitySelect = document.getElementById('Pcity');
+
+    const API_BASE = 'https://api.countrystatecity.in/v1';
+    const API_KEY = 'NHhvOEcyWk50N2Vna3VFTE00bFp3MjFKR0ZEOUhkZlg4RTk1MlJlaA==';
+
+    // --- Existing Preferred Member Values (for edit mode) ---
+    const PexistingCountry = "{{ member.Pcountry|default:'' }}";
+    const PexistingState = "{{ member.Pstate|default:'' }}";
+    const PexistingCity = "{{ member.Pcity|default:'' }}";
+
+    // Load countries for Preferred
+    loadPCountries();
+
+    function loadPCountries() {
+        fetch(`${API_BASE}/countries`, {
+            headers: { 'X-CSCAPI-KEY': API_KEY }
+        })
+        .then(response => response.json())
+        .then(data => {
+            data.forEach(country => {
+                const option = document.createElement('option');
+                option.value = country.iso2;
+                option.textContent = country.name;
+                option.setAttribute('data-name', country.name);
+
+                if (country.name === PexistingCountry) {
+                    option.selected = true;
+                }
+                PcountrySelect.appendChild(option);
+            });
+
+            if (PexistingCountry) {
+                const selectedCountry = data.find(c => c.name === PexistingCountry);
+                if (selectedCountry) {
+                    loadPStates(selectedCountry.iso2, PexistingState, PexistingCity);
+                }
+            }
+        })
+        .catch(error => console.error('Error loading preferred countries:', error));
+    }
+
+    // Load states
+    function loadPStates(countryCode, preselectState = '', preselectCity = '') {
+        PstateSelect.innerHTML = '<option value="">Select State</option>';
+        PcitySelect.innerHTML = '<option value="">Select City</option>';
+        PstateSelect.disabled = true;
+        PcitySelect.disabled = true;
+
+        fetch(`${API_BASE}/countries/${countryCode}/states`, {
+            headers: { 'X-CSCAPI-KEY': API_KEY }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.length > 0) {
+                PstateSelect.disabled = false;
+                data.forEach(state => {
+                    const option = document.createElement('option');
+                    option.value = state.iso2;
+                    option.textContent = state.name;
+                    option.setAttribute('data-name', state.name);
+
+                    if (state.name === preselectState) {
+                        option.selected = true;
+                    }
+
+                    PstateSelect.appendChild(option);
+                });
+
+                if (preselectState) {
+                    const selectedState = data.find(s => s.name === preselectState);
+                    if (selectedState) {
+                        loadPCities(countryCode, selectedState.iso2, preselectCity);
+                    }
+                }
+            }
+        })
+        .catch(error => console.error('Error loading preferred states:', error));
+    }
+
+    // Load cities
+    function loadPCities(countryCode, stateCode, preselectCity = '') {
+        PcitySelect.innerHTML = '<option value="">Select City</option>';
+        PcitySelect.disabled = true;
+
+        fetch(`${API_BASE}/countries/${countryCode}/states/${stateCode}/cities`, {
+            headers: { 'X-CSCAPI-KEY': API_KEY }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.length > 0) {
+                PcitySelect.disabled = false;
+                data.forEach(city => {
+                    const option = document.createElement('option');
+                    option.value = city.name;
+                    option.textContent = city.name;
+
+                    if (city.name === preselectCity) {
+                        option.selected = true;
+                    }
+
+                    PcitySelect.appendChild(option);
+                });
+            }
+        })
+        .catch(error => console.error('Error loading preferred cities:', error));
+    }
+
+    // Change Handlers
+    PcountrySelect.addEventListener('change', function() {
+        const countryCode = this.value;
+        const countryName = this.options[this.selectedIndex].getAttribute('data-name');
+
+        if (countryCode) {
+            setHiddenPreferred('Pcountry', countryName);
+            loadPStates(countryCode);
+        } else {
+            PstateSelect.innerHTML = '<option value="">Select State</option>';
+            PcitySelect.innerHTML = '<option value="">Select City</option>';
+        }
+    });
+
+    PstateSelect.addEventListener('change', function() {
+        const stateCode = this.value;
+        const stateName = this.options[this.selectedIndex].getAttribute('data-name');
+        const countryCode = PcountrySelect.value;
+
+        if (stateCode && countryCode) {
+            setHiddenPreferred('Pstate', stateName);
+            loadPCities(countryCode, stateCode);
+        } else {
+            PcitySelect.innerHTML = '<option value="">Select City</option>';
+        }
+    });
+
+    PcitySelect.addEventListener('change', function() {
+        const cityName = this.value;
+        setHiddenPreferred('Pcity', cityName);
+    });
+
+    // Hidden input handler
+    function setHiddenPreferred(field, value) {
+        let input = document.getElementById(field + '_hidden');
+        if (!input) {
+            input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = field;
+            input.id = field + '_hidden';
+            document.querySelector('form').appendChild(input);
+        }
+        input.value = value;
+    }
+
 });
 </script>
 

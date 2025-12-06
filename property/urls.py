@@ -6,13 +6,14 @@ from django.conf.urls.static import static
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('dashboard/', include('pro.dash_urls')),
-  
+    path('dashboard/', include('pro.dash_urls')),  
+    path('main/', include('pro.urls')),   
+   
   
 
 
     path('api/', include('pro.urls')),
-    path("chaining/", include("smart_selects.urls")),
+    path("chaining/", include("smart_selects.urls")),     
 ]
 
 # ✅ Serve media files during development
